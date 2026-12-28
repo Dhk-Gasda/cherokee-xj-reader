@@ -8,7 +8,7 @@ Não precisa saber programar.
 | XJ e leitor OBD2 | Seguir [Como testar o app](2-como-testar-o-app.md) |
 | XJ e acesso a um scanner de oficina | Contar quais dados e módulos ele lê, com o ano do carro |
 | Experiência com mecânica da XJ | Corrigir [Falhas comuns da XJ](falhas-e-obd.md) |
-| Experiência com eletrônica | Revisar [a placa](4-a-placa.md) |
+| Experiência com eletrônica | Revisar [a placa](4-a-placa.md), ou montar uma e testar na bancada, [por sua conta e risco](../../placa-0.2/READ-BEFORE-BUILDING.md#leia-antes-de-montar-a-placa-02) |
 | Experiência com programação | Ver o código, abaixo |
 
 ## O que mais falta saber

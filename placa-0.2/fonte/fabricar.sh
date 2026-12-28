@@ -8,7 +8,7 @@ kicad-cli pcb export drill --format excellon --excellon-separate-th --generate-m
 python3 "$aqui/lista.py" "$2/lista-de-pecas.csv" "$2/posicoes-montagem.csv"
 kicad-cli pcb export pdf -l F.Fab,F.Courtyard,Edge.Cuts --include-border-title -o "$2/desenho-de-montagem.pdf" "$1" || true
 cat > "$2/dados-para-a-fabrica.txt" <<'FIM'
-Leitor XJ, placa 0.2 (prototipo: nao fabricar antes da revisao tecnica)
+Leitor XJ, placa 0.2 (prototipo experimental, nunca montado nem testado; por conta e risco de quem fabrica)
 
 Placa: 120 x 86 mm, 4 camadas, FR-4, 1,6 mm, com recorte de 48 x 6,3 mm na borda de cima, sob a antena.
 Cobre: 1 oz (35 um) nas faces externas e 0,5 oz (17,5 um) nas internas.

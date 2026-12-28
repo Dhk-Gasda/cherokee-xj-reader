@@ -1,0 +1,65 @@
+# Read this before building board 0.2
+
+*[Em português, mais abaixo](#leia-antes-de-montar-a-placa-02)*
+
+**You are welcome to build it and test it. Please do, and tell us what happened.** Just know what you are getting.
+
+> **Experimental board, at your own risk.** Nobody has built or tested version 0.2. It exists only as a design, checked by calculation and simulation. It may not work, and it may damage the vehicle, the computer or itself.
+>
+> - It has circuits that generate **12 V and 20 V programming voltages**. On the vehicle, a fault in them can burn the engine module.
+> - It is provided **as is, with no warranty of any kind**. To the extent the law allows, the author is not liable for any damage from building or using it. See sections 15 and 16 of the [GPLv3](LICENCA-GPLv3.txt).
+> - If you are not used to electronics, build it with someone who is.
+
+## The safe order
+
+1. **Review** the schematic and the known open points in the [reviewer's guide](../docs/en/technical/board-review-guide.md).
+2. **Order one unit first**, using the [factory data](../docs/en/technical/board-files.md).
+3. **Test on the bench, with no vehicle**, following the guide's bench test in order: steps 1 to 8, then step 11. Use a supply with a current limit. Stop if any value leaves its range. Skip steps 9 and 10: they need test firmware that does not exist yet.
+4. **Only then go to the vehicle**, at first just listening to the CCD network. Avoid starting with your only car. Run the laptop on battery, without the charger, because the ground is shared.
+5. **Report the result**, good or bad, with the measurements: [open an issue](https://github.com/Dhk-Gasda/cherokee-xj-reader/issues/new/choose).
+
+**Keep the GRAVAR (program) switch off at all times on the vehicle, and do not try to program any module.** There is no software for it, and today nobody can validate those circuits or their interlock.
+
+## What we already know
+
+None of this was measured. It comes from calculation and simulation.
+
+- **C28:** use 47 pF, 50 V, 0603 (the same part as C35) instead of the 22 pF in the parts list. In simulation with heavy noise, the CCD receiver read 713 of 720 messages, against 657 with 22 pF.
+- **Pulse at power-up:** the 5 V rises before the 3.3 V, and the board may send a pulse on the CCD network. Measure it with an oscilloscope on the bench before going to the vehicle.
+- **Alternator surge:** the input protector was neither tested nor simulated.
+- **PCI network:** leave its 14 parts out. They are not in the parts list.
+- **Assembly:** check the rotation of the parts in the factory's preview.
+- **Note in the schematic:** it says, in Portuguese, not to manufacture before an engineer's review. That review is still the best first step.
+
+---
+
+# Leia antes de montar a placa 0.2
+
+**Pode fabricar e testar à vontade. Queremos que você faça isso e conte o que aconteceu.** Só saiba o que está recebendo.
+
+> **Placa experimental, por sua conta e risco.** Ninguém montou nem testou a versão 0.2. Ela só existe como projeto, conferido por conta e simulação. Pode não funcionar, e pode danificar o carro, o computador ou ela mesma.
+>
+> - Ela tem circuitos que geram **tensões de gravação de 12 V e 20 V**. No carro, um defeito neles pode queimar o módulo do motor.
+> - Ela é fornecida **como está, sem nenhum tipo de garantia**. Até onde a lei permitir, o autor não responde por danos causados por montar ou usar a placa. Veja as seções 15 e 16 da [GPLv3](LICENCA-GPLv3.txt).
+> - Se você não tem prática com eletrônica, monte com alguém que tenha.
+
+## A ordem segura
+
+1. **Revise** o esquema e os pontos em aberto no [roteiro do revisor](roteiro-revisao-e-bancada.md).
+2. **Peça uma unidade primeiro**, com os [dados para a fábrica](fabricacao/dados-para-a-fabrica.txt).
+3. **Teste na bancada, sem carro**, seguindo na ordem o teste de bancada do roteiro: passos 1 a 8 e depois o 11. Use fonte com limite de corrente. Pare se algum valor sair da faixa. Pule os passos 9 e 10: eles pedem um programa de teste que ainda não existe.
+4. **Só então vá para o carro**, primeiro apenas escutando a rede CCD. Evite começar pelo seu único carro. Use o notebook na bateria, sem carregador, porque o terra é comum.
+5. **Conte o resultado**, bom ou ruim, com as medidas: [abra um relato](https://github.com/Dhk-Gasda/cherokee-xj-reader/issues/new/choose).
+
+**No carro, deixe a chave GRAVAR sempre desligada e não tente gravar nenhum módulo.** Não existe programa para isso, e hoje ninguém consegue validar esses circuitos nem a trava deles.
+
+## O que já sabemos
+
+Nada disto foi medido. Vem de conta e simulação.
+
+- **C28:** use 47 pF, 50 V, 0603 (a mesma peça do C35) no lugar dos 22 pF da lista. Na simulação com ruído alto, o receptor da CCD leu 713 de 720 mensagens, contra 657 com 22 pF.
+- **Pulso ao ligar:** os 5 V sobem antes dos 3,3 V, e a placa pode soltar um pulso na rede CCD. Meça com osciloscópio na bancada antes de ir para o carro.
+- **Pico do alternador:** o protetor de entrada não foi testado nem simulado.
+- **Rede PCI:** não monte as 14 peças dela. Elas não estão na lista.
+- **Montagem:** confira a rotação das peças na prévia da fábrica.
+- **Nota no esquema:** ele diz para não fabricar antes da revisão de um técnico. Essa revisão continua sendo o melhor primeiro passo.

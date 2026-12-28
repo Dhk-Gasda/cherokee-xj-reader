@@ -1,6 +1,6 @@
 # A placa
 
-**É um protótipo que só existe no computador. Não mande fabricar a versão 0.2.** Ela não passou por revisão de um técnico, e a 0.3, menor, vai substituí-la.
+**É um projeto experimental que ninguém montou ainda. Pode fabricar e testar, por sua conta e risco.** [Leia isto antes](../../placa-0.2/READ-BEFORE-BUILDING.md#leia-antes-de-montar-a-placa-02): ela não passou por revisão de um técnico, e um defeito pode danificar o carro. Uma versão menor, a 0.3, está planejada.
 
 ![Desenho da placa 0.2](../../placa-0.2/imagem-da-placa.png)
 

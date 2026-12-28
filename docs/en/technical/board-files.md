@@ -1,6 +1,6 @@
 # Board files: factory data and how to regenerate them
 
-**Prototype: do not manufacture before the technical review.**
+**Experimental board, never built or tested. Building it is at your own risk: [read this first](../../../placa-0.2/READ-BEFORE-BUILDING.md).**
 
 ## Factory data for board 0.2
 

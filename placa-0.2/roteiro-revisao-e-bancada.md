@@ -2,7 +2,7 @@
 
 > **Para técnicos.** Dono de XJ sem experiência em eletrônica: comece por [A placa](../docs/pt/4-a-placa.md).
 
-**Situação: projeto feito só no computador. Nenhuma placa foi montada ou medida. Não fabricar antes da revisão. Não ligar no carro antes dos testes de bancada.**
+**Situação: projeto feito só no computador. Nenhuma placa foi montada ou medida. Montar é por sua conta e risco: [leia isto antes](READ-BEFORE-BUILDING.md#leia-antes-de-montar-a-placa-02). Não ligar no carro antes dos testes de bancada.**
 
 ## O que a placa faz
 

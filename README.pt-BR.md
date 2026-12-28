@@ -6,7 +6,9 @@ Sou o Maycon, dono de uma XJ 1998 4.0 em Blumenau, SC. Fiz este projeto com a aj
 
 *[English version](README.md)*
 
-> **Atenção: nada aqui rodou ainda em um carro de verdade.** O app e o programa para Windows só foram abertos em um celular e em um computador. A leitura de dados só foi testada com uma Cherokee simulada. Não troque os ponteiros do painel pelo app, e não mande fabricar a placa ainda.
+> **Atenção: nada aqui rodou ainda em um carro de verdade.** O app e o programa para Windows só foram abertos em um celular e em um computador. A leitura de dados só foi testada com uma Cherokee simulada. Não troque os ponteiros do painel pelo app.
+>
+> **A placa nunca foi montada nem testada.** Pode fabricar e testar, por sua conta e risco: ela tem circuitos de 12 V e 20 V que podem queimar o módulo do motor se algo estiver errado. [Leia antes de montar](placa-0.2/READ-BEFORE-BUILDING.md#leia-antes-de-montar-a-placa-02).
 
 ## Por onde começar
 
@@ -24,7 +26,7 @@ Sou o Maycon, dono de uma XJ 1998 4.0 em Blumenau, SC. Fiz este projeto com a aj
 | Parte | O que é | Versão | Situação |
 |---|---|---|---|
 | App Android | Mostra os dados, avisa se esquentar, lê falhas e guarda viagens | 1.7.0 | Pode testar com um leitor OBD2 comum |
-| Placa | Leitor próprio, que ouve também a rede interna da Cherokee | 0.2 | Só desenho. **Não fabricar ainda** |
+| Placa | Leitor próprio, que ouve também a rede interna da Cherokee | 0.2 | Projeto experimental, nunca montado. **Procuramos quem monte**, [por conta e risco](placa-0.2/READ-BEFORE-BUILDING.md#leia-antes-de-montar-a-placa-02) |
 | Programa da placa | O que roda dentro da placa | 0.1.6 | Depende da placa |
 | Programa para Windows | Lê a placa pela USB e pode ser ligado ao Claude | 0.2.0 | Dá para conhecer com a placa simulada |
 
@@ -51,7 +53,7 @@ Este projeto se apoia no trabalho de quem compartilhou o seu:
 
 ## Avisos
 
-- O uso é por sua conta e risco. Não há garantia.
+- Tudo aqui é experimental e fornecido como está, sem garantia. Você usa e monta por sua conta e risco. Até onde a lei permitir, o autor não responde por danos a carros, equipamentos ou pessoas.
 - Não mexa no app dirigindo.
 - Este projeto não é da Jeep nem da Stellantis e não tem ligação com elas. Os nomes só dizem em que carro ele serve.
 - Pode copiar, mudar e distribuir, seguindo a licença de cada parte. Veja [Licenças e créditos](LICENCAS-E-CREDITOS.md).

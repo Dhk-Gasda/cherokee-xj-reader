@@ -8,7 +8,7 @@ You do not need to know how to program. Reports in English or Portuguese are wel
 | An XJ and an OBD2 adapter | Following [How to test the app](2-how-to-test-the-app.md) |
 | An XJ and access to a shop scan tool | Telling us which data and modules it reads, with the vehicle's year |
 | Experience with XJ mechanics | Correcting [Common XJ faults](faults-and-obd.md) |
-| Experience with electronics | Reviewing [the board](4-the-board.md) |
+| Experience with electronics | Reviewing [the board](4-the-board.md), or building and bench testing one, [at your own risk](../../placa-0.2/READ-BEFORE-BUILDING.md) |
 | Experience with programming | Looking at the code, below |
 
 ## What we most need to know

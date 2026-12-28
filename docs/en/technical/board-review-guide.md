@@ -2,7 +2,7 @@
 
 > **For engineers and technicians.** XJ owners without electronics experience: start with [The board](../4-the-board.md).
 
-**Status: designed on the computer only. No board has been built or measured. Do not manufacture before the review. Do not connect to a vehicle before the bench tests.**
+**Status: designed on the computer only. No board has been built or measured. Building it is at your own risk: [read this first](../../../placa-0.2/READ-BEFORE-BUILDING.md). Do not connect to a vehicle before the bench tests.**
 
 ## What the board does
 

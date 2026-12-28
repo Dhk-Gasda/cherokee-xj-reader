@@ -1,6 +1,6 @@
 # The board
 
-**It is a prototype that exists only on the computer. Do not have version 0.2 manufactured.** It has not been reviewed by an engineer, and the smaller 0.3 will replace it.
+**It is an experimental design that nobody has built yet. You are welcome to build it and test it, at your own risk.** [Read this first](../../placa-0.2/READ-BEFORE-BUILDING.md): it has not been reviewed by an engineer, and a fault can damage the vehicle. A smaller version, 0.3, is planned.
 
 ![Drawing of board 0.2](../../placa-0.2/imagem-da-placa.png)
 
