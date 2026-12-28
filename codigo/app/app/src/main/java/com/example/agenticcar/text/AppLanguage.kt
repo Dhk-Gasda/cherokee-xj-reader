@@ -33,6 +33,7 @@ object AppLanguage {
         // The system's own list: the app's default locale is the one changed here.
         val language = choice(context) ?: Language.forDevice(Resources.getSystem().configuration.locales[0])
         Texts.language = language
+        AppUnits.apply(context)
         Locale.setDefault(language.locale)
         _current.value = language
         return language

@@ -3,11 +3,15 @@ const $ = s => document.querySelector(s);
 
 // Os textos são escritos em português; ingles.js tem a tradução de cada um.
 const IDIOMA = document.documentElement.lang;
+// O programa já manda os números convertidos; aqui só entram os nomes.
+const IMPERIAL = document.documentElement.dataset.unidades === 'IMPERIAL';
+const U = IMPERIAL ? { km: 'mi', kmh: 'mph', c: '°F', kpa: 'psi' } : { km: 'km', kmh: 'km/h', c: '°C', kpa: 'kPa' };
 const t = (texto, ...args) => ((IDIOMA === 'en' && INGLES[texto]) || texto).replace(/\{(\d)\}/g, (m, i) => args[i] ?? m);
 {
   const nos = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (nos.nextNode()) { const n = nos.currentNode, s = n.data.trim(); if (s) n.data = n.data.replace(s, () => t(s)); }
   $('#idioma').setAttribute('aria-label', t('Idioma'));
+  $('#unidades').setAttribute('aria-label', t('Unidades'));
 }
 
 // Os textos vêm do carro e do disco: entram sempre como texto, nunca como HTML.
@@ -53,7 +57,7 @@ function mostraAba(nome) {
 // ---- agora
 
 const PRINCIPAIS = ['rpm', 'speed', 'coolant_temp', 'adapter_voltage'];
-const NOMES = { rpm: ['RPM', ''], speed: ['Velocidade', 'km/h'], coolant_temp: ['Água', '°C'], adapter_voltage: ['Bateria', 'V'] };
+const NOMES = { rpm: ['RPM', ''], speed: ['Velocidade', U.kmh], coolant_temp: ['Água', U.c], adapter_voltage: ['Bateria', 'V'] };
 let ultimo = null, toqueFeito = null, trazidasVistas = 0, falhas = 0;
 
 function situacao(e) {
@@ -114,6 +118,8 @@ function mostraEstado(e) {
   if (!$('#idioma').options.length) {
     $('#idioma').append(...e.idiomas.map(i => el('option', { value: i.codigo }, i.nome)));
     $('#idioma').value = IDIOMA;
+    $('#unidades').append(...e.unidades.map(u => el('option', { value: u.codigo }, u.nome)));
+    $('#unidades').value = document.documentElement.dataset.unidades;
   }
   $('#rede').hidden = !e.rede;
   $('#versao').textContent = t('Versão {0}. Só lê o carro: não apaga códigos, não aciona peças e não grava em nenhum módulo.', e.versao);
@@ -165,6 +171,7 @@ $('#ligar').addEventListener('click', comErro(() => ['parada', 'celular'].includ
 $('#usar').addEventListener('click', comErro(() => manda('/api/conectar', { onde: $('#onde').value })));
 // Recarregar traz tudo no idioma novo, inclusive o que vem do programa.
 $('#idioma').addEventListener('change', comErro(async () => { await manda('/api/idioma', { idioma: $('#idioma').value }); location.reload(); }));
+$('#unidades').addEventListener('change', comErro(async () => { await manda('/api/unidades', { unidades: $('#unidades').value }); location.reload(); }));
 let encerrado = false;
 $('#encerrar').addEventListener('click', async () => {
   encerrado = true;
@@ -202,7 +209,7 @@ async function carregaViagens() {
     return;
   }
   $('#lista').replaceChildren(...v.map(x => el('button', { 'data-id': x.id, onclick: () => abreViagem(x.id) }, x.inicio + (x.dataIncerta ? t(' (data incerta)') : ''),
-    el('span', {}, [x.emAndamento ? t('em andamento') : numero(x.minutos) + ' min', numero(x.km, 1) + ' km', x.simulada ? t('simulada') : null, x.daPlaca ? t('gravada pela placa') : null].filter(Boolean).join(' · ')))));
+    el('span', {}, [x.emAndamento ? t('em andamento') : numero(x.minutos) + ' min', numero(x.distancia, 1) + ' ' + U.km, x.simulada ? t('simulada') : null, x.daPlaca ? t('gravada pela placa') : null].filter(Boolean).join(' · ')))));
   if (!v.some(x => x.id === escolhida)) abreViagem(v[0].id); else marca();
 }
 function marca() { for (const b of $('#lista').children) b.setAttribute('aria-current', Number(b.dataset.id) === escolhida); }
@@ -218,7 +225,7 @@ async function abreViagem(id) {
   const s = v.situacoes;
   poe($('#detalhe'),
     el('h2', {}, t('Viagem de {0}', r.inicio)),
-    el('div', { class: 'pequeno' }, [numero(r.minutos) + ' min', numero(r.km, 1) + ' km', t('máxima {0} km/h', numero(r.maxKmh)), numero(r.maxRpm) + ' rpm', t('água até {0} °C', numero(r.maxAgua))].join(' · ')),
+    el('div', { class: 'pequeno' }, [numero(r.minutos) + ' min', numero(r.distancia, 1) + ' ' + U.km, t('máxima {0}', numero(r.maxVelocidade) + ' ' + U.kmh), numero(r.maxRpm) + ' rpm', t('água até {0}', numero(r.maxAgua) + ' ' + U.c)].join(' · ')),
     r.simulada ? el('p', { class: 'aviso' }, t('Viagem simulada: os números são inventados.')) : null,
     r.dataIncerta ? el('p', { class: 'aviso' }, t('A placa tinha ficado sem energia, então a data é aproximada. A ordem das viagens está certa.')) : null,
     el('div', { class: 'acoes' },
@@ -237,8 +244,8 @@ async function abreViagem(id) {
     el('div', { id: 'graficos' }),
     s.length ? el('h3', {}, t('Médias por situação')) : null,
     s.length ? el('div', { class: 'rolagem' }, el('table', {},
-      el('thead', {}, el('tr', {}, ...['Situação', 'Tempo (min)', 'RPM', 'Água (°C)', 'Tensão (V)', 'Ajuste de combustível (%)', 'Coletor (kPa)'].map(c => el('th', {}, t(c))))),
-      el('tbody', {}, ...s.map(x => el('tr', {}, el('td', {}, x.nome), ...[numero(x.segundos / 60, 1), numero(x.rpm), numero(x.agua), numero(x.volts, 1), numero(x.ajuste, 1), numero(x.coletor)].map(c => el('td', {}, c))))))) : null,
+      el('thead', {}, el('tr', {}, ...['Situação', 'Tempo (min)', 'RPM', t('Água ({0})', U.c), 'Tensão (V)', 'Ajuste de combustível (%)', t('Coletor ({0})', U.kpa)].map(c => el('th', {}, t(c))))),
+      el('tbody', {}, ...s.map(x => el('tr', {}, el('td', {}, x.nome), ...[numero(x.segundos / 60, 1), numero(x.rpm), numero(x.agua), numero(x.volts, 1), numero(x.ajuste, 1), numero(x.coletor, IMPERIAL ? 1 : 0)].map(c => el('td', {}, c))))))) : null,
     v.bem.length ? el('h3', {}, t('Sem sinal de problema')) : null, v.bem.length ? itens(v.bem) : null,
     v.modulo.length ? el('h3', {}, t('Lido direto do módulo do motor')) : null, v.modulo.length ? itens(v.modulo) : null,
     v.semResposta.length ? el('h3', {}, t('Não deu para avaliar')) : null, v.semResposta.length ? itens(v.semResposta) : null);

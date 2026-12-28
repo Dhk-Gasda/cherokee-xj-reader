@@ -1,9 +1,13 @@
 package com.example.agenticcar.ui.board
 
+import com.example.agenticcar.text.Units
 import com.example.agenticcar.text.tr
 import com.example.agenticcar.protocol.obd.PidCatalog
 import com.example.agenticcar.protocol.obd.SignalDef
 import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.log10
 
 /** How a signal is labelled, ranged and formatted on a tile. */
 object SignalStyle {
@@ -92,9 +96,19 @@ object SignalStyle {
         return shortLabels[def.key]?.let { tr(it) } ?: def.name.substringBefore(" (").substringBefore(",")
     }
 
-    fun unit(signalId: Int): String = def(signalId)?.unit?.takeUnless { it in setOf("bool", "code", "count", "bitmask", "raw") }.orEmpty()
+    fun unit(signalId: Int): String = def(signalId)?.unit?.takeUnless { it in setOf("bool", "code", "count", "bitmask", "raw") }?.let(Units::name).orEmpty()
 
-    /** Display range for [tile]: the tile's override, else the signal default, else [observed] padded. */
+    /** A stored value in the units in use. */
+    fun shown(signalId: Int, value: Double): Double = Units.shown(value, def(signalId)?.unit.orEmpty())
+
+    /** The way back, for a figure the user typed. */
+    fun stored(signalId: Int, shown: Double): Double = Units.metric(shown, def(signalId)?.unit.orEmpty())
+
+    /** Decimals that show the stored resolution of the signal in the units in use. */
+    fun decimals(signalId: Int): Int =
+        Units.decimals(ceil(-log10(def(signalId)?.resolution ?: 1.0) - 1e-9).toInt().coerceIn(0, 6), def(signalId)?.unit.orEmpty())
+
+    /** Display range for [tile], in the stored units like the values themselves: the tile's override, else the signal default, else [observed] padded. */
     fun range(tile: Tile, observed: ClosedFloatingPointRange<Double>? = null): ClosedFloatingPointRange<Double> {
         val default = def(tile.signalId)?.key?.let(ranges::get)
         var lo = tile.min ?: default?.first ?: observed?.start ?: 0.0
@@ -112,13 +126,16 @@ object SignalStyle {
 
     fun format(signalId: Int, value: Double?): String {
         if (value == null || !value.isFinite()) return "—"
-        val resolution = def(signalId)?.resolution ?: 1.0
-        val pattern = when {
-            resolution >= 1.0 || kotlin.math.abs(value) >= 1_000 -> "%.0f"
-            resolution >= 0.1 -> "%.1f"
-            resolution >= 0.01 -> "%.2f"
-            else -> "%.5f"
+        val def = def(signalId)
+        val resolution = def?.resolution ?: 1.0
+        val v = shown(signalId, value)
+        val decimals = when {
+            abs(v) >= 1_000 -> 0
+            resolution >= 1.0 -> Units.decimals(0, def?.unit.orEmpty())
+            resolution >= 0.1 -> Units.decimals(1, def?.unit.orEmpty())
+            resolution >= 0.01 -> 2
+            else -> 5
         }
-        return String.format(Locale.getDefault(), pattern, value)
+        return String.format(Locale.getDefault(), "%.${decimals}f", v)
     }
 }

@@ -1,5 +1,7 @@
 package com.example.agenticcar.diary
 
+import com.example.agenticcar.text.UnitSystem
+import com.example.agenticcar.text.Units
 import com.example.agenticcar.text.tr
 import android.content.Context
 import android.content.Intent
@@ -22,8 +24,6 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.math.ceil
-import kotlin.math.log10
 
 /** Writes CSV files that can be sent to Claude, or opened in a spreadsheet, from Android's share sheet. */
 @Singleton
@@ -82,27 +82,27 @@ class CarExporter @Inject constructor(
                 SignalStyle.label(id) + if (unit.isEmpty()) "" else " ($unit)"
             }
             out.append(Csv.row(listOf(tr("hora"), tr("segundo")) + header))
-            val decimals = ids.map { id -> ceil(-log10(PidCatalog.signal(id)?.resolution ?: 1.0) - 1e-9).toInt().coerceIn(0, 6) }
+            val decimals = ids.map(SignalStyle::decimals)
             for (second in 0..endMs / 1_000) {
                 val t = second * 1_000
-                val values = ids.mapIndexed { i, id -> Csv.number(TelemetryQueries.valueAt(series.getValue(id), t), decimals[i]) }
+                val values = ids.mapIndexed { i, id -> Csv.number(TelemetryQueries.valueAt(series.getValue(id), t)?.let { SignalStyle.shown(id, it) }, decimals[i]) }
                 out.append(Csv.row(listOf(local(tripId + t, "HH:mm:ss"), second.toString()) + values))
             }
         }
 
         fun diaryCsv(state: DiaryState): String = buildString {
-            append(Csv.row(listOf(tr("data"), tr("quilometragem"), tr("tipo"), tr("serviço"), tr("peça ou produto"), tr("custo (R$)"), tr("litros"), tr("tanque cheio"), tr("observação"), tr("próxima (km)"), tr("próxima (data)"))))
+            append(Csv.row(listOf(tr("data"), tr("quilometragem ({0})", Units.name("km")), tr("tipo"), tr("serviço"), tr("peça ou produto"), tr("custo") + Units.currencyNote, if (Units.system == UnitSystem.IMPERIAL) tr("galões") else tr("litros"), tr("tanque cheio"), tr("observação"), tr("próxima ({0})", Units.name("km")), tr("próxima (data)"))))
             val dueByService = state.items.mapNotNull { s -> s.last?.let { it.id to s.due } }.toMap()
             val rows = state.services.map { s ->
                 val due = dueByService[s.id]
                 s.t to listOf(
-                    local(s.t, "yyyy-MM-dd"), Csv.number(s.km, 0), tr("serviço"), tr(s.title), s.part.orEmpty(), Csv.number(s.cost, 2), "", "",
-                    s.note.orEmpty(), Csv.number(due?.nextKm, 0), due?.nextDate?.toString().orEmpty(),
+                    local(s.t, "yyyy-MM-dd"), Csv.number(Units.shown(s.km, "km"), 0), tr("serviço"), tr(s.title), s.part.orEmpty(), Csv.number(s.cost, 2), "", "",
+                    s.note.orEmpty(), Csv.number(due?.nextKm?.let { Units.shown(it, "km") }, 0), due?.nextDate?.toString().orEmpty(),
                 )
             } + state.fuelings.map { f ->
                 f.t to listOf(
-                    local(f.t, "yyyy-MM-dd"), Csv.number(f.km, 0), tr("abastecimento"), "", "", Csv.number(f.litres * f.pricePerL, 2),
-                    Csv.number(f.litres, 2), if (f.fullTank) tr("sim") else tr("não"), "", "", "",
+                    local(f.t, "yyyy-MM-dd"), Csv.number(Units.shown(f.km, "km"), 0), tr("abastecimento"), "", "", Csv.number(f.litres * f.pricePerL, 2),
+                    Csv.number(Units.shown(f.litres, "L"), 2), if (f.fullTank) tr("sim") else tr("não"), "", "", "",
                 )
             }
             rows.sortedBy { it.first }.forEach { append(Csv.row(it.second)) }

@@ -62,9 +62,13 @@ The answer has the request type plus `0x80`, and the first data byte is the resu
 | `32` | OBD_CLOSE | none | none |
 | `50` | VIAGENS (trips) | number of the first trip wanted (4) | epoch (4), now (4), number of the last trip (4) and, per trip, up to 20: number, epoch, start, end, first page, page count (4 each) |
 | `51` | VIAGEM_PAGINA (trip page) | page number (4) | the whole page (256); `7` if it no longer exists |
-| `60` to `6F` | Programming | reserved | always `9` in version 1 |
+| `70` | ATUALIZA_INICIO (update start) | firmware size (4) | none |
+| `71` | ATUALIZA_BLOCO (update block) | position (4) and up to 508 bytes | next byte expected (4), also when the result is `7` |
+| `72` | ATUALIZA_FIM (update end) | none | none; the board restarts 1 s later |
+| `73` | ATUALIZA_CANCELA (update cancel) | none | none |
+| `60` to `6F` | Programming the vehicle | reserved | always `9` in version 1 |
 
-**Capabilities** (bits): 0 CCD, 1 engine SCI, 2 transmission SCI, 3 OBD ISO 9141-2, 4 PCI, 5 battery voltage, 6 programming, 7 trips stored on the board (since 0.1.5). Bit 6 stays zero while programming does not exist.
+**Capabilities** (bits): 0 CCD, 1 engine SCI, 2 transmission SCI, 3 OBD ISO 9141-2, 4 PCI, 5 battery voltage, 6 programming, 7 trips stored on the board (since 0.1.5), 8 board firmware update (since 0.1.7). Bit 6 stays zero while programming does not exist.
 
 **SCI_REQUEST:** module (1: `1` engine, `2` transmission), connection (1: `0` configuration A, `1` configuration B), speed (1: `1` 7812.5; `2` 62500), options (1: bit 0 waits for the echo of each byte before the next), total deadline in ms (2), maximum bytes (2), silence in ms that ends the answer (2), bytes to send. The answer carries everything that arrived, including the echo. Connection, echo and deadlines of the 1998 XJ: **(to confirm)**.
 
@@ -104,7 +108,8 @@ The answer has the request type plus `0x80`, and the first data byte is the resu
 | `9` | Not allowed |
 | `10` | OBD is not open |
 | `11` | Answer with a wrong checksum |
-| `12` | Internal failure |
+| `12` | Internal failure. In a firmware update: damaged file or file for another board |
+| `13` | Engine running (since 0.1.7) |
 
 ## Safety rules
 
@@ -179,3 +184,15 @@ With the engine running and nobody talking to it, the board records what it hear
 
 - **Record:** tenths since the page's start (1), ID (1) and the data of the CCD message, without the checksum. The size comes from the firmware's ID table.
 - A page with a wrong CRC is skipped: only that page is lost.
+
+## Updating the board firmware (0.1.7)
+
+Requests `70` to `73` change only the board's own memory. Nothing in them reaches the vehicle. They work over Bluetooth and USB.
+
+- **Authorization:** a tap on BOOT less than 2 minutes ago. Without it, `70` gets `9`. Each tap is good for one update.
+- **Refusals of `70`:** `13` with the battery at 13.2 V or more (engine running), `6` below 9 V, `5` with OBD open or a request in progress, `7` if the size does not fit.
+- **During the update:** the CCD is turned off, and other requests, except STATUS, get `5`. After 30 s without data, the board gives up and erases what it received.
+- **Blocks in order.** A repeated block is accepted, because the previous answer may have been lost. Out of order gets `7` and the right position.
+- **Checking:** the first block must belong to an ESP32-S3 program named `leitor-xj`. At the end, the board checks the SHA-256 of the whole file.
+- **Goes back by itself:** the previous firmware stays stored. The new one only stays if someone sends HELLO within 5 minutes; otherwise, or if it hangs, the board returns to the previous one.
+- The checksum proves that the file arrived whole, not who made it. What protects the board is pairing with the passkey and the tap on BOOT.

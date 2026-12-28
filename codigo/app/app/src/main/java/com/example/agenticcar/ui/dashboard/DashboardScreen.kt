@@ -26,8 +26,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import com.example.agenticcar.ui.alerts.AlertsCard
 import com.example.agenticcar.text.AppLanguage
+import com.example.agenticcar.text.AppUnits
+import com.example.agenticcar.text.Units
+import com.example.agenticcar.ui.board.SignalStyle
 import com.example.agenticcar.ui.theme.AppearanceCard
 import com.example.agenticcar.ui.theme.LanguageCard
+import com.example.agenticcar.ui.theme.UnitsCard
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import com.example.agenticcar.ui.theme.AppearanceViewModel
@@ -132,6 +136,7 @@ fun DashboardRoute(
         },
         onOpenPublicAccess = { showPublicAccess = true },
         modifier = modifier,
+        boardSlot = { BoardProgramCard() },
         alertsSlot = { AlertsCard() },
         vehicleSlot = { ProfileCard() },
         appearanceSlot = {
@@ -139,13 +144,23 @@ fun DashboardRoute(
             val appearance by appearanceViewModel.appearance.collectAsStateWithLifecycle()
             val activity = LocalActivity.current as? ComponentActivity
             val context = LocalContext.current
+            // Every screen starts over, so that nothing written the old way stays behind.
+            val startOver = {
+                activity?.viewModelStore?.clear()
+                activity?.recreate()
+            }
             LanguageCard(
                 choice = AppLanguage.choice(context),
                 onChoose = {
                     AppLanguage.choose(context, it)
-                    // Every screen starts over, so that nothing written in the old language stays behind.
-                    activity?.viewModelStore?.clear()
-                    activity?.recreate()
+                    startOver()
+                },
+            )
+            UnitsCard(
+                choice = AppUnits.choice(context),
+                onChoose = {
+                    AppUnits.choose(context, it)
+                    startOver()
                 },
             )
             AppearanceCard(appearance = appearance, onChange = appearanceViewModel::update)
@@ -161,6 +176,7 @@ fun DashboardScreen(
     onOpenSettings: () -> Unit,
     onOpenPublicAccess: () -> Unit,
     modifier: Modifier = Modifier,
+    boardSlot: @Composable () -> Unit = {},
     alertsSlot: @Composable () -> Unit = {},
     vehicleSlot: @Composable () -> Unit = {},
     appearanceSlot: @Composable () -> Unit = {},
@@ -180,6 +196,7 @@ fun DashboardScreen(
                 PermissionCard(onRequestPermissions = onRequestPermissions, onOpenSettings = onOpenSettings)
             }
             ConnectionCard(state = state, onEvent = onEvent)
+            boardSlot()
             GaugesCard(state = state)
             alertsSlot()
             if (state.recorder.sessionActive) {
@@ -370,17 +387,17 @@ private fun GaugesCard(state: DashboardUiState, modifier: Modifier = Modifier) {
                     modifier = Modifier.weight(1f),
                 )
                 ArcGauge(
-                    value = m.speedKmh?.toFloat(),
-                    maxValue = MAX_SPEED_KMH,
-                    valueText = m.speedKmh?.toString() ?: dash,
-                    label = stringResource(R.string.gauge_speed),
+                    value = m.speedKmh?.let { Units.shown(it.toDouble(), "km/h").toFloat() },
+                    maxValue = Units.shown(MAX_SPEED_KMH, "km/h").toFloat(),
+                    valueText = m.speedKmh?.let { Units.number(it.toDouble(), "km/h") } ?: dash,
+                    label = Units.name("km/h"),
                     modifier = Modifier.weight(1f),
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AssistChip(
                     onClick = {},
-                    label = { Text(stringResource(R.string.metric_coolant, m.coolantTempCelsius?.toString() ?: dash)) },
+                    label = { Text(stringResource(R.string.metric_coolant, m.coolantTempCelsius?.let { Units.text(it.toDouble(), "°C") } ?: dash)) },
                 )
                 AssistChip(
                     onClick = {},
@@ -611,7 +628,7 @@ private fun LiveSignalsCard(signals: Map<Int, Double>, modifier: Modifier = Modi
                     Row {
                         Text(def.name, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                         Text(
-                            text = "${formatValue(value, def.resolution)} ${def.unit}",
+                            text = "${SignalStyle.format(id, value)} ${Units.name(def.unit)}",
                             style = MaterialTheme.typography.bodySmall,
                             fontFamily = FontFamily.Monospace,
                         )
@@ -620,13 +637,6 @@ private fun LiveSignalsCard(signals: Map<Int, Double>, modifier: Modifier = Modi
             }
         }
     }
-}
-
-private fun formatValue(value: Double, resolution: Double): String = when {
-    resolution >= 1.0 -> "%.0f".format(value)
-    resolution >= 0.1 -> "%.1f".format(value)
-    resolution >= 0.01 -> "%.2f".format(value)
-    else -> "%.3f".format(value)
 }
 
 @Composable
@@ -652,4 +662,4 @@ private fun ObdConnectionState.color(): Color = when (this) {
 }
 
 private const val MAX_RPM = 6_000f
-private const val MAX_SPEED_KMH = 180f
+private const val MAX_SPEED_KMH = 180.0

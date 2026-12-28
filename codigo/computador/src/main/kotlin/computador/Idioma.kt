@@ -3,12 +3,14 @@ package computador
 import android.content.Context
 import com.example.agenticcar.text.Language
 import com.example.agenticcar.text.Texts
+import com.example.agenticcar.text.UnitSystem
+import com.example.agenticcar.text.Units
 import java.util.Locale
 
 /** O idioma escolhido neste computador. Sem escolha, segue o Windows: português ou, para todos os outros, inglês. */
 object Idioma {
     /** O do Windows, guardado antes de o programa trocar o padrão do Java pelo idioma em uso. */
-    private val doComputador: Locale = Locale.getDefault()
+    internal val doComputador: Locale = Locale.getDefault()
 
     fun inicia(contexto: Context, computador: Locale = doComputador) {
         val salvo = ajustes(contexto).getString("choice", null)
@@ -26,6 +28,22 @@ object Idioma {
         Texts.language = idioma
         Locale.setDefault(idioma.locale)
     }
+}
+
+/** Métrico ou imperial. Sem escolha, segue o país do Windows. */
+object Unidades {
+    fun inicia(contexto: Context, computador: Locale = Idioma.doComputador) {
+        val salvo = ajustes(contexto).getString("choice", null)
+        Units.country = computador.country
+        Units.system = UnitSystem.entries.firstOrNull { it.name == salvo } ?: UnitSystem.forDevice(computador)
+    }
+
+    fun escolhe(contexto: Context, sistema: UnitSystem) {
+        ajustes(contexto).edit().putString("choice", sistema.name).apply()
+        Units.system = sistema
+    }
+
+    private fun ajustes(contexto: Context) = contexto.getSharedPreferences("units", Context.MODE_PRIVATE)
 }
 
 /** Como o `tr` do app, para os textos que só existem no computador. */
@@ -48,6 +66,7 @@ internal val INGLES: Map<String, String> = mapOf(
     "Pedido grande demais" to "Request too large",
     "Pedido mal escrito" to "Badly written request",
     "Idioma desconhecido" to "Unknown language",
+    "Unidade desconhecida" to "Unknown units",
     "Luz da injeção" to "Check engine light",
     "acesa" to "on",
     "apagada" to "off",

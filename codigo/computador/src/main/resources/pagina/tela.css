@@ -24,7 +24,7 @@ nav { display: flex; gap: 4px; }
 nav button { border: 0; background: none; padding: 8px 14px; border-radius: 8px; color: var(--tinta2); }
 nav button[aria-selected=true] { color: var(--tinta); background: var(--fundo); font-weight: 600; }
 .ligacao { margin-left: auto; display: flex; align-items: center; gap: 14px; }
-#idioma { padding: 5px 8px; }
+#idioma, #unidades { padding: 5px 8px; }
 #situacao { display: flex; align-items: center; gap: 8px; }
 #situacao::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--tinta2); }
 #situacao.ligada::before { background: var(--bom); }

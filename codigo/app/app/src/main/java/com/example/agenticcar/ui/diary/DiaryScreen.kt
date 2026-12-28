@@ -1,6 +1,7 @@
 package com.example.agenticcar.ui.diary
 
 import com.example.agenticcar.text.Texts
+import com.example.agenticcar.text.Units
 import com.example.agenticcar.text.tr
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -57,9 +58,9 @@ private val tripFormat get() = DateTimeFormatter.ofPattern("EEE d MMM, HH:mm", T
 
 internal fun dateText(t: Long): String = Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault()).format(dateFormat)
 
-internal fun kmText(km: Double): String = String.format(Texts.locale, "%,.0f km", km)
+internal fun kmText(km: Double): String = Units.text(km, "km", locale = Texts.locale)
 
-internal fun moneyText(value: Double): String = String.format(Texts.locale, "R$ %,.2f", value)
+internal fun moneyText(value: Double): String = Units.money(value)
 
 private enum class Section(private val text: String) {
     SERVICES("Manutenção"),
@@ -265,11 +266,11 @@ private fun FuelSection(state: DiaryState, onAdd: () -> Unit, onDelete: (Fueling
             Text(tr("Consumo medido no posto"), style = MaterialTheme.typography.titleMedium)
             Muted(tr("Encha o tanque duas vezes e anote as duas. A conta sai na segunda."))
         } else {
-            Text(String.format(Texts.locale, "%.1f km/L", latest.kmPerL), style = MaterialTheme.typography.headlineSmall)
-            Muted(tr("Último tanque: {0}, {1}, {2}", kmText(latest.km), String.format(Texts.locale, "%.1f L", latest.litres), moneyText(latest.cost)))
+            Text(Units.text(latest.kmPerL, "km/L", 1), style = MaterialTheme.typography.headlineSmall)
+            Muted(tr("Último tanque: {0}, {1}, {2}", kmText(latest.km), Units.text(latest.litres, "L", 1), moneyText(latest.cost)))
             if (state.intervals.size > 1) {
                 val km = state.intervals.sumOf { it.km }
-                Muted(String.format(Texts.locale, tr("Média de %d tanques: %.1f km/L"), state.intervals.size, km / state.intervals.sumOf { it.litres }))
+                Muted(tr("Média de {0} tanques: {1}", state.intervals.size, Units.text(km / state.intervals.sumOf { it.litres }, "km/L", 1)))
             }
         }
         val c = state.calibration
@@ -282,7 +283,7 @@ private fun FuelSection(state: DiaryState, onAdd: () -> Unit, onDelete: (Fueling
         DiaryCard(Modifier.clickable(onClickLabel = tr("Apagar")) { onDelete(f) }) {
             Text("${dateText(f.t)} · ${kmText(f.km)}", style = MaterialTheme.typography.titleSmall)
             Text(
-                String.format(Texts.locale, tr("%.2f L a R$ %.3f = %s%s"), f.litres, f.pricePerL, moneyText(f.litres * f.pricePerL), if (f.fullTank) tr(" · tanque cheio") else ""),
+                tr("{0} a {1} = {2}{3}", Units.text(f.litres, "L", 2), Units.money(Units.shown(f.pricePerL, "/L"), 3), moneyText(f.litres * f.pricePerL), if (f.fullTank) tr(" · tanque cheio") else ""),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
@@ -311,9 +312,9 @@ private fun TripsSection(state: DiaryState, onShare: (TripCostRow) -> Unit) {
                     val cost = row.cost
                     Text(
                         listOfNotNull(
-                            String.format(Texts.locale, "%.1f km", trip.distanceKm),
-                            cost?.let { String.format(Texts.locale, "%.2f L", it.litres) },
-                            cost?.kmPerL?.let { String.format(Texts.locale, "%.1f km/L", it) },
+                            Units.text(trip.distanceKm, "km", 1),
+                            cost?.let { Units.text(it.litres, "L", 2) },
+                            cost?.kmPerL?.let { Units.text(it, "km/L", 1) },
                         ).joinToString(" · "),
                         style = MaterialTheme.typography.bodyMedium,
                     )

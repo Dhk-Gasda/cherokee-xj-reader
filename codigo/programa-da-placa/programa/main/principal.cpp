@@ -8,6 +8,7 @@
 #include "esp_app_desc.h"
 #include "esp_log.h"
 #include "esp_mac.h"
+#include "esp_system.h"
 #include "esp_task_wdt.h"
 #include "esp_timer.h"
 #include "eventos.h"
@@ -19,6 +20,7 @@
 #include "linha_esp.h"
 #include "nvs_flash.h"
 #include "placa.h"
+#include "programas_esp.h"
 
 using namespace leitor;
 
@@ -27,6 +29,11 @@ Aparelho aparelho;
 namespace {
 
 constexpr size_t kSaida = 8192;
+#if CONFIG_LEITOR_BANCADA
+constexpr uint32_t kProvaMs = 20 * 1000;
+#else
+constexpr uint32_t kProvaMs = 5 * 60 * 1000;  // programa novo sem ninguém conversar: volta o anterior
+#endif
 constexpr size_t kReserva = 2 * (kMaxQuadro + 8);  // espaço que os avisos deixam para as respostas
 
 QueueHandle_t eventos, trabalhos;
@@ -71,9 +78,9 @@ void tarefaDiagnostico(void*) {
   }
 }
 
-// Um toque no BOOT abre o pareamento; segurar 5 s esquece todos os celulares.
+// Um toque no BOOT abre o pareamento e autoriza trocar o programa; segurar 5 s esquece todos os celulares.
 // Devolve verdadeiro no instante em que é apertado: preso, ele não pode manter a placa acordada.
-bool cuidaDoBotao(uint32_t agora) {
+bool cuidaDoBotao(uint32_t agora, Atualizacao& atualizacao) {
   static uint32_t desde = 0;
   static bool apertado = false, esqueceu = false;
   if (placa::botaoApertado()) {
@@ -89,7 +96,10 @@ bool cuidaDoBotao(uint32_t agora) {
     }
   } else if (apertado) {
     apertado = false;
-    if (!esqueceu && agora - desde >= 50) ble::abreJanela();
+    if (!esqueceu && agora - desde >= 50) {
+      ble::abreJanela();
+      atualizacao.toque(agora);
+    }
   }
   return false;
 }
@@ -98,7 +108,8 @@ void central(void*) {
   static VizinhosEsp vizinhos;
   static Viagens viagens(guardaDaPlaca());
   viagens.inicia();
-  static Sessao sessao(vizinhos, {esp_app_get_description()->version, aparelho.numero}, &viagens);
+  static Atualizacao atualizacao(programasDaPlaca());
+  static Sessao sessao(vizinhos, {esp_app_get_description()->version, aparelho.numero}, &viagens, &atualizacao);
   static Energia energia;
   static Evento e;
   uint32_t ultimoTique = 0, ultimaMedida = 0;
@@ -132,12 +143,20 @@ void central(void*) {
     if (usbAntes && !usb) sessao.caiu(Elo::Usb);
     usbAntes = usb;
     sessao.chaveGravar(placa::chaveGravar(), agora);
-    bool botao = cuidaDoBotao(agora);
+    bool botao = cuidaDoBotao(agora, atualizacao);
     ble::vigia();
+#if CONFIG_LEITOR_BANCADA
+    atualizacao.toque(agora);  // o chip simulado não tem botão
+#endif
     bool pisca = agora / 250 % 2;
     placa::luzes(ble::conectado() || (pisca && ble::aceitandoCelularNovo()), sessao.ccdViva(agora),
                  bateria < Sessao::kBateriaMinimaMv);
-    if (energia.deveDormir({agora, bateria, usb, sessao.carroRespondeu(), botao})) {
+    if (atualizacao.horaDeReiniciar(agora) || (programaEmProva() && agora >= kProvaMs)) {
+      viagens.encerra();
+      if (programaEmProva()) voltaAoProgramaAnterior();
+      esp_restart();
+    }
+    if (energia.deveDormir({agora, bateria, usb || atualizacao.ativa(), sessao.carroRespondeu(), botao})) {
       sessao.avisaSono(agora);
       viagens.encerra();
       vTaskDelay(pdMS_TO_TICKS(300));  // tempo de o aviso sair pelo rádio

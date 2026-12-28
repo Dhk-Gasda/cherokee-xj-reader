@@ -2,6 +2,7 @@
 #include <cstring>
 #include <random>
 
+#include "atualizacao.h"
 #include "carro_simulado.h"
 #include "ccd.h"
 #include "energia.h"
@@ -175,7 +176,7 @@ struct Mundo : Vizinhos {
   bool semEspaco = false, ccdBaixa = false;
   uint16_t mv = 13820;
 
-  explicit Mundo(Viagens* v = nullptr) : s(*this, {"0.1.6", "XJ-0001"}, v) { passa(10); }  // a primeira medida da bateria
+  explicit Mundo(Viagens* v = nullptr, Atualizacao* a = nullptr) : s(*this, {"0.1.7", "XJ-0001"}, v, a) { passa(10); }  // a primeira medida da bateria
   uint32_t ms() { return (uint32_t)(carro.t / 1000); }
   bool envia(Elo e, const uint8_t* q, size_t n, bool aviso) override {
     if (aviso && semEspaco) return false;
@@ -225,7 +226,7 @@ static void testaSessao() {
     CONFERE(m.saiu.empty());
     CONFERE(m.pede(0x02, {}) == Bytes{kOcupada});
     CONFERE(m.pede(0x01, {}) == Bytes{kPedidoInvalido} && m.pede(0x01, {0}) == Bytes{kPedidoInvalido});
-    CONFERE(m.pede(0x01, {1}) == junta(hex("0001012B000000"), hex("302E312E3600584A2D3030303100")));
+    CONFERE(m.pede(0x01, {1}) == junta(hex("0001012B000000"), hex("302E312E3700584A2D3030303100")));
     m.saiu.clear();
     m.passa(3000);
     auto h = m.avisos(0x40);
@@ -798,6 +799,157 @@ static void testaViagens() {
   }
 }
 
+// ------------------------------------------------------------------ troca do programa da placa
+struct LugarSimulado : Programas {
+  Bytes escrito;
+  size_t cabe = 100000;
+  int comecos = 0, desistencias = 0, aprovacoes = 0;
+  bool aberto = false, pronto = false, estragado = false;
+  long falhaEm = -1;
+  bool comeca(size_t n) override {
+    CONFERE(!aberto);
+    if (n > cabe) return false;
+    comecos++; aberto = true; pronto = false; escrito.clear();
+    return true;
+  }
+  bool escreve(const uint8_t* b, size_t n) override {
+    CONFERE(aberto);
+    if (falhaEm >= 0 && (long)escrito.size() >= falhaEm) return false;
+    escrito.insert(escrito.end(), b, b + n);
+    return true;
+  }
+  bool termina() override { CONFERE(aberto); aberto = false; return pronto = !estragado; }
+  void desiste() override { CONFERE(aberto); aberto = false; desistencias++; }
+  void aprova() override { aprovacoes++; }
+};
+
+static Bytes programaFalso(size_t n) {
+  Bytes b(n);
+  std::mt19937 sorte(4);
+  for (auto& x : b) x = (uint8_t)sorte();
+  b[0] = 0xE9; b[12] = 9; b[13] = 0;
+  const uint8_t ficha[] = {0x32, 0x54, 0xCD, 0xAB};
+  memcpy(&b[32], ficha, 4);
+  memcpy(&b[80], "leitor-xj", 10);
+  return b;
+}
+static Bytes num4(uint32_t v) { Bytes b(4); poe32(b.data(), v); return b; }
+
+static void testaAtualizacao() {
+  const Bytes novo = programaFalso(5000);
+  auto bloco = [&](Mundo& m, const Bytes& p, size_t de, size_t n) {
+    return m.pede(0x71, junta(num4((uint32_t)de), Bytes(p.begin() + de, p.begin() + std::min(p.size(), de + n))));
+  };
+  auto certo = [](uint32_t onde) { return junta(Bytes{kCerto}, num4(onde)); };
+  struct Banca { LugarSimulado lugar; Atualizacao a{lugar}; Mundo m{nullptr, &a}; };
+  auto pronta = [&](Banca& b) {
+    b.m.mv = 12600; b.m.passa(10);
+    CONFERE(b.m.pede(1, {1})[4] == 1);  // capacidade 8
+    b.a.toque(b.m.ms());
+    CONFERE(b.m.pede(0x70, num4(5000)) == Bytes{kCerto});
+  };
+  {  // recusas antes de começar
+    Banca b;
+    CONFERE(b.m.pede(0x70, num4(5000)) == Bytes{kOcupada});  // sem HELLO
+    b.m.pede(1, {1});
+    CONFERE(b.lugar.aprovacoes == 1);
+    b.a.toque(b.m.ms());
+    CONFERE(b.m.pede(0x70, num4(5000)) == Bytes{kMotorLigado});
+    b.m.mv = 8000; b.m.passa(10);
+    CONFERE(b.m.pede(0x70, num4(5000)) == Bytes{kTensaoBaixa});
+    b.m.mv = 12600; b.m.passa(10);
+    CONFERE(b.m.pede(0x70, {1, 2}) == Bytes{kPedidoInvalido} && b.m.pede(0x70, num4(200000)) == Bytes{kPedidoInvalido});
+    CONFERE(b.m.pede(0x70, num4(50)) == Bytes{kPedidoInvalido});
+    CONFERE(bloco(b.m, novo, 0, 400)[0] == kPedidoInvalido && b.m.pede(0x72, {}) == Bytes{kPedidoInvalido});
+    b.m.passa(Atualizacao::kJanelaMs);
+    b.m.pede(1, {1});
+    CONFERE(b.m.pede(0x70, num4(5000)) == Bytes{kNaoPermitido});  // a janela do toque fechou
+    CONFERE(b.lugar.comecos == 0);
+    b.a.toque(b.m.ms());
+    b.m.pede(0x30, {0x33});
+    CONFERE(b.m.pede(0x70, num4(5000)) == Bytes{kOcupada});  // com o OBD aberto
+  }
+  {  // sem o recurso, o pedido é desconhecido
+    Mundo m;
+    m.mv = 12600; m.passa(10);
+    CONFERE(m.pede(1, {1})[4] == 0 && m.pede(0x70, num4(5000)) == Bytes{kDesconhecido});
+  }
+  {  // inteira, com blocos repetidos e fora de ordem
+    Banca b;
+    b.m.mv = 12600; b.m.passa(10);
+    b.m.pede(1, {1}); b.m.pede(0x10, {1});
+    pronta(b);
+    CONFERE(b.m.pede(2, {})[7] == 0);  // a escuta para
+    for (int tipo : {0x01, 0x10, 0x11, 0x20, 0x30, 0x31, 0x50}) if (tipo != 1) CONFERE(b.m.pede(tipo, {1}) == Bytes{kOcupada});
+    std::mt19937 sorte(8);
+    for (size_t p = 0; p < novo.size();) {
+      size_t n = std::min<size_t>(p ? 1 + sorte() % 508 : 472, novo.size() - p);
+      CONFERE(bloco(b.m, novo, p, n) == certo((uint32_t)(p + n)));
+      if (sorte() % 3 == 0) CONFERE(bloco(b.m, novo, p, n) == certo((uint32_t)(p + n)));
+      if (p + n + 50 < novo.size()) {
+        Bytes f = bloco(b.m, novo, p + n + 10, 30);
+        CONFERE(f[0] == kPedidoInvalido && Bytes(f.begin() + 1, f.end()) == num4((uint32_t)(p + n)));
+        CONFERE(b.m.pede(0x72, {}) == Bytes{kPedidoInvalido});
+      }
+      p += n;
+      if (sorte() % 4 == 0) b.m.passa(20000);  // celular lento
+    }
+    CONFERE(b.lugar.escrito == novo);
+    CONFERE(b.m.pede(0x71, junta(num4(5000), {1})) [0] == kPedidoInvalido);  // passa do tamanho
+    CONFERE(!b.a.horaDeReiniciar(b.m.ms()));
+    CONFERE(b.m.pede(0x72, {}) == Bytes{kCerto} && b.lugar.pronto);
+    CONFERE(!b.a.horaDeReiniciar(b.m.ms()) && b.m.pede(0x70, num4(5000)) != Bytes{kCerto});
+    b.m.s.caiu(Elo::Usb);  // a ligação cair agora não desfaz nada
+    b.m.passa(1000);
+    CONFERE(b.a.horaDeReiniciar(b.m.ms()) && b.lugar.desistencias == 0);
+    CONFERE(b.m.carro.pedidos.empty() && b.m.carro.enviadosSci.empty());
+  }
+  // interrompida em qualquer ponto: a placa fica livre e o programa atual segue valendo
+  for (int caso = 0; caso < 6; caso++) {
+    Banca b;
+    pronta(b);
+    if (caso == 5) b.lugar.falhaEm = 800;
+    size_t p = 0;
+    for (; p < 1888; p += 472) {
+      Bytes r = bloco(b.m, novo, p, 472);
+      if (r[0] != kCerto) { CONFERE(caso == 5 && r == Bytes{kFalhaInterna}); break; }
+    }
+    if (caso == 0) b.m.s.caiu(Elo::Usb);
+    if (caso == 1) b.m.passa(Atualizacao::kSemDadosMs + 1000);
+    if (caso == 2) CONFERE(b.m.pede(0x73, {}) == Bytes{kCerto});
+    if (caso == 3) b.m.pede(1, {1}, Elo::Bluetooth);  // o outro lado assumiu
+    if (caso == 4) CONFERE(b.m.pede(0x70, num4(5000)) == Bytes{kCerto});  // recomeça do zero
+    CONFERE(b.lugar.desistencias == 1 && !b.lugar.pronto && b.a.ativa() == (caso == 4));
+    if (caso == 4) CONFERE(bloco(b.m, novo, 0, 472) == certo(472));
+    b.m.passa(5000);
+    CONFERE(!b.a.horaDeReiniciar(b.m.ms()));
+  }
+  {  // chegou inteira, mas a conferência final recusa
+    Banca b;
+    pronta(b);
+    b.lugar.estragado = true;
+    for (size_t p = 0; p < novo.size(); p += 472) bloco(b.m, novo, p, 472);
+    CONFERE(b.m.pede(0x72, {}) == Bytes{kFalhaInterna} && !b.a.ativa());
+    b.m.passa(3000);
+    CONFERE(!b.a.horaDeReiniciar(b.m.ms()));
+    CONFERE(b.m.pede(0x70, num4(5000)) == Bytes{kNaoPermitido});  // outra tentativa pede outro toque
+    CONFERE(b.m.pede(0x10, {1}) == Bytes{kCerto});
+  }
+  // arquivo de outro chip, de outro programa ou qualquer
+  for (size_t onde : {0, 12, 13, 33, 80, 88, 89}) {
+    Banca b;
+    pronta(b);
+    Bytes outro = novo;
+    outro[onde] ^= 0x41;
+    CONFERE(bloco(b.m, outro, 0, 472) == Bytes{kFalhaInterna} && b.lugar.escrito.empty() && !b.a.ativa());
+  }
+  {
+    Banca b;
+    pronta(b);
+    CONFERE(bloco(b.m, novo, 0, 100) == Bytes{kFalhaInterna});  // começo curto demais para conferir
+  }
+}
+
 // Uma viagem gravada de verdade por este programa, para o teste do app ler: o que foi ouvido e as páginas.
 static void exportaViagem(const char* caminho) {
   MemoriaSimulada g(4);
@@ -836,6 +988,7 @@ int main(int argc, char** argv) {
   testaLimites();
   testaPareamento();
   testaViagens();
+  testaAtualizacao();
   printf("%d conferências, %d falhas\n", conferidas, falhas);
   return falhas != 0;
 }

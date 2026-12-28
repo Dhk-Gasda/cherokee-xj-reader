@@ -26,9 +26,8 @@
     <string name="obd_connected">Connected to %1$s</string>
     <string name="obd_error">Error: %1$s</string>
     <string name="gauge_rpm">rpm</string>
-    <string name="gauge_speed">km/h</string>
     <string name="value_unknown">—</string>
-    <string name="metric_coolant">Coolant %1$s °C</string>
+    <string name="metric_coolant">Coolant %1$s</string>
     <string name="metric_load">Load %1$s %%</string>
     <string name="metric_voltage">%1$s V</string>
     <string name="trip_active">Recording a trip</string>
@@ -36,8 +35,8 @@
     <string name="alerts_title">Alarms</string>
     <string name="alerts_help">Starting values, not yet checked on the car or in the 1998 manual. The gauge on the car\'s dashboard is still the reference.</string>
     <string name="alerts_active_none">The alarms only work with the reader connected.</string>
-    <string name="alerts_coolant_attention">Coolant: warning (°C)</string>
-    <string name="alerts_coolant_critical">Coolant: stop (°C)</string>
+    <string name="alerts_coolant_attention">Coolant: warning (%1$s)</string>
+    <string name="alerts_coolant_critical">Coolant: stop (%1$s)</string>
     <string name="alerts_charging_low">Low charge, engine running (V)</string>
     <string name="alerts_charging_high">High charge (V)</string>
     <string name="alerts_battery_low">Weak battery, engine off (V)</string>
@@ -49,11 +48,11 @@
     <string name="alerts_reset">Back to default</string>
     <string name="alert_silence">Silence for 5 min</string>
     <string name="alert_silenced">Sound silenced</string>
-    <string name="alert_overheat_attention">Engine heating up: %1$s °C</string>
+    <string name="alert_overheat_attention">Engine heating up: %1$s</string>
     <string name="alert_overheat_attention_action">Ease off the accelerator and watch the gauge. If it keeps rising, stop.</string>
-    <string name="alert_overheat_critical">STOP: engine at %1$s °C</string>
+    <string name="alert_overheat_critical">STOP: engine at %1$s</string>
     <string name="alert_overheat_critical_action">Stop somewhere safe and switch the engine off. Do not open the radiator or the reservoir while hot.</string>
-    <string name="alert_overheat_stale">Last reading: engine at %1$s °C, and then nothing more</string>
+    <string name="alert_overheat_stale">Last reading: engine at %1$s, and then nothing more</string>
     <string name="alert_overheat_stale_action">Look at the gauge now. If it is high, stop somewhere safe and switch the engine off. Silencing ends this warning.</string>
     <string name="alert_voltage_lost">No voltage reading</string>
     <string name="alert_voltage_lost_action">The battery and alternator alarm is not working. Watch the car\'s dashboard.</string>

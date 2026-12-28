@@ -1,9 +1,9 @@
-CHEROKEE XJ ON THE COMPUTER, version 0.2.0
+CHEROKEE XJ ON THE COMPUTER, version 0.3.0
 
 Instruções em português: LEIA-ME.txt
 
 Reads the Cherokee through our own board, connected to the computer by USB, and lets Claude look at the readings.
-Version 0.1.0 has run on a real Windows computer. The program has not run yet with the real board or in the car.
+Versions 0.1.0 and 0.2.0 have run on a real Windows computer. The program has not run yet with the real board or in the car.
 
 
 INSTALL
@@ -14,6 +14,7 @@ INSTALL
    Only do this with the file downloaded from the project's official page.
 
 Language: English or Portuguese, in the list at the top of the window. Until you choose, it follows Windows.
+Units: metric (km, °C, kPa) or imperial (miles, °F, psi), in the list next to it. Until you choose, they follow the country set in Windows.
 
 To explore without the board: under "More options", choose "Simulated reader board" and click "Connect to it".
 
@@ -53,5 +54,5 @@ In the CherokeeXJ folder of your user (C:\Users\your name\CherokeeXJ). Deleting 
 Trips recorded by the phone stay on the phone; the board's trips go to both. If something goes wrong, the registro.txt file
 in that folder helps to find out why.
 
-Needs board program 0.1.6. It works with 0.1.5, but if you close the program with the cable connected, the board does not
+Needs board program 0.1.6 or newer. It works with 0.1.5, but if you close the program with the cable connected, the board does not
 go back to recording alone.

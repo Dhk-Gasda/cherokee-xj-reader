@@ -1,6 +1,8 @@
 package com.example.agenticcar.ui.diary
 
 import com.example.agenticcar.text.Texts
+import com.example.agenticcar.text.UnitSystem
+import com.example.agenticcar.text.Units
 import com.example.agenticcar.text.tr
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -42,13 +44,17 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
+import kotlin.math.roundToInt
 import kotlin.math.roundToLong
+
+private val milesInUse get() = Units.system == UnitSystem.IMPERIAL
 
 private const val MAX_KM = 2_000_000.0
 
-private fun km(text: String): Double? = parseDecimal(text, grouped = true)?.takeIf { it in 1.0..MAX_KM }
+/** What was typed, in the units in use, as kilometres. */
+private fun km(text: String): Double? = parseDecimal(text, grouped = true)?.let { Units.metric(it, "km") }?.takeIf { it in 1.0..MAX_KM }
 
-private fun prefill(km: Double?): String = km?.roundToLong()?.toString().orEmpty()
+private fun prefill(km: Double?): String = km?.let { Units.shown(it, "km").roundToLong() }?.toString().orEmpty()
 
 /** A date typed today happened now; an older one is placed at noon, away from midnight and time-zone edges. */
 private fun timestamp(epochDay: Long): Long {
@@ -129,7 +135,7 @@ internal fun OdometerDialog(estimate: Double?, onDismiss: () -> Unit, onSave: (D
     var text by rememberSaveable { mutableStateOf(prefill(estimate)) }
     val value = km(text)
     FormDialog(tr("Quilometragem do painel"), value != null, onDismiss, { value?.let(onSave) }) {
-        Field(tr("Quilômetros"), text, KeyboardType.Decimal) { text = it }
+        Field(if (milesInUse) tr("Milhas") else tr("Quilômetros"), text, KeyboardType.Decimal) { text = it }
     }
 }
 
@@ -161,9 +167,9 @@ internal fun ServiceDialog(item: MaintenanceItemEntity?, odometer: Double?, onDi
     ) {
         if (item == null) Field(tr("O que foi feito"), title) { title = it }
         DateField(day) { day = it }
-        Field(tr("Quilometragem"), kmText, KeyboardType.Decimal) { kmText = it }
+        Field(tr("Quilometragem ({0})", Units.name("km")), kmText, KeyboardType.Decimal) { kmText = it }
         Field(tr("Peça ou produto"), part) { part = it }
-        Field(tr("Custo (R$)"), cost, KeyboardType.Decimal, error = !costOk) { cost = it }
+        Field(tr("Custo") + Units.currencyNote, cost, KeyboardType.Decimal, error = !costOk) { cost = it }
         Field(tr("Observação"), note) { note = it }
     }
 }
@@ -171,9 +177,9 @@ internal fun ServiceDialog(item: MaintenanceItemEntity?, odometer: Double?, onDi
 @Composable
 internal fun ItemDialog(item: MaintenanceItemEntity?, onDismiss: () -> Unit, onDelete: (() -> Unit)?, onSave: (String, Int?, Int?) -> Unit) {
     var name by rememberSaveable { mutableStateOf(item?.name?.let { tr(it) }.orEmpty()) }
-    var kmText by rememberSaveable { mutableStateOf(item?.intervalKm?.toString().orEmpty()) }
+    var kmText by rememberSaveable { mutableStateOf(prefill(item?.intervalKm?.toDouble())) }
     var monthsText by rememberSaveable { mutableStateOf(item?.intervalMonths?.toString().orEmpty()) }
-    val km = km(kmText)?.toInt()
+    val km = km(kmText)?.roundToInt()
     val months = monthsText.trim().toIntOrNull()?.takeIf { it in 1..240 }
     val kmOk = kmText.isBlank() || km != null
     val monthsOk = monthsText.isBlank() || months != null
@@ -185,7 +191,7 @@ internal fun ItemDialog(item: MaintenanceItemEntity?, onDismiss: () -> Unit, onD
         onSave = { onSave(item?.name?.takeIf { tr(it) == name.trim() } ?: name.trim(), km, months) },
     ) {
         Field(tr("Nome"), name) { name = it }
-        Field(tr("Trocar a cada (km)"), kmText, KeyboardType.Decimal, error = !kmOk) { kmText = it }
+        Field(tr("Trocar a cada ({0})", Units.name("km")), kmText, KeyboardType.Decimal, error = !kmOk) { kmText = it }
         Field(tr("Ou a cada (meses)"), monthsText, KeyboardType.Number, error = !monthsOk) { monthsText = it }
         Text(
             tr("Vale o que vencer primeiro. Deixe em branco o que ainda não souber."),
@@ -200,12 +206,12 @@ internal fun ItemDialog(item: MaintenanceItemEntity?, onDismiss: () -> Unit, onD
 internal fun FuelingDialog(odometer: Double?, lastPrice: Double?, onDismiss: () -> Unit, onSave: (FuelingEntity) -> Unit) {
     var kmText by rememberSaveable { mutableStateOf(prefill(odometer)) }
     var litresText by rememberSaveable { mutableStateOf("") }
-    var priceText by rememberSaveable { mutableStateOf(lastPrice?.let { String.format(Texts.locale, "%.2f", it) }.orEmpty()) }
+    var priceText by rememberSaveable { mutableStateOf(lastPrice?.let { String.format(Texts.locale, if (milesInUse) "%.3f" else "%.2f", Units.shown(it, "/L")) }.orEmpty()) }
     var full by rememberSaveable { mutableStateOf(true) }
     var day by rememberSaveable { mutableLongStateOf(today().toEpochDay()) }
     val km = km(kmText)
-    val litres = parseDecimal(litresText)?.takeIf { it in 0.1..500.0 }
-    val price = parseDecimal(priceText)?.takeIf { it in 0.01..100.0 }
+    val litres = parseDecimal(litresText)?.let { Units.metric(it, "L") }?.takeIf { it in 0.1..500.0 }
+    val price = parseDecimal(priceText)?.let { Units.metric(it, "/L") }?.takeIf { it > 0 }
     FormDialog(
         tr("Anotar abastecimento"),
         valid = km != null && litres != null && price != null,
@@ -217,9 +223,9 @@ internal fun FuelingDialog(odometer: Double?, lastPrice: Double?, onDismiss: () 
         },
     ) {
         DateField(day) { day = it }
-        Field(tr("Quilometragem"), kmText, KeyboardType.Decimal) { kmText = it }
-        Field(tr("Litros"), litresText, KeyboardType.Decimal) { litresText = it }
-        Field(tr("Preço por litro (R$)"), priceText, KeyboardType.Decimal) { priceText = it }
+        Field(tr("Quilometragem ({0})", Units.name("km")), kmText, KeyboardType.Decimal) { kmText = it }
+        Field(if (milesInUse) tr("Galões") else tr("Litros"), litresText, KeyboardType.Decimal) { litresText = it }
+        Field((if (milesInUse) tr("Preço por galão") else tr("Preço por litro")) + Units.currencyNote, priceText, KeyboardType.Decimal) { priceText = it }
         Row(Modifier.fillMaxWidth().clickable { full = !full }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = full, onCheckedChange = { full = it })
             Text(tr("Enchi o tanque"))

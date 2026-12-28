@@ -30,7 +30,7 @@ rodou com um aparelho de verdade. As contas da rede CCD precisam ser confirmadas
 não geram alarme.
 
 - Se a placa ou a rede do carro ficarem em silêncio, a temperatura sai da tela em vez de ficar parada no último valor.
-- O app só pede leituras à placa. Não há comando de transmitir na rede CCD nem de gravar.
+- Do carro, o app só pede leituras à placa. Não há comando de transmitir na rede CCD nem de gravar.
 - Um toque no botão BOOT da placa libera o pareamento de um celular novo por 2 minutos, com a luz azul piscando. Dormindo, ela não aparece no Bluetooth: ligue a
   ignição ou toque no BOOT.
 - A chave GRAVAR é física e fica na placa. O app só mostra a posição dela, e só a partir do programa 0.1.2 da placa.
@@ -44,8 +44,12 @@ não geram alarme.
   conexão seguinte, mesmo com o carro parado. Elas não têm códigos de falha, ajuste de combustível nem GPS. Se a placa ficou sem energia antes, a data aparece como incerta.
 - **Na 1.6.1:** o check-up passou a mostrar a pressão do óleo ouvida pela placa, que antes ficava de fora, e explica por que as viagens gravadas pela placa não têm códigos.
 - **Idiomas, a partir da 1.7.0:** português e inglês, no quadro "Idioma · Language" da aba Carro. Sem escolha, segue o celular: português se ele estiver em
-  português, inglês nos outros casos. A troca vale na hora para telas, avisos, planilhas e para o que o Claude lê. O que você digitou não é traduzido, e as medidas
-  continuam em km, °C e R$. Para somar um idioma: uma tabela como `text/English.kt`, uma entrada em `Language` e uma pasta `values-xx`. Os testes acusam texto sem tradução.
+  português, inglês nos outros casos. A troca vale na hora para telas, avisos, planilhas e para o que o Claude lê. O que você digitou não é traduzido. Para somar um idioma: uma tabela como `text/English.kt`, uma entrada em `Language` e uma pasta `values-xx`. Os testes acusam texto sem tradução.
+- **Unidades, a partir da 1.8.0:** métrico ou imperial (milhas, °F, psi e galões americanos), no quadro "Unidades" da aba Carro. Sem escolha, segue o
+  país do celular. Tudo continua gravado em métrico: a troca só muda o que aparece, inclusive nas planilhas e no check-up. A moeda e a mistura da gasolina usada
+  na estimativa de consumo (12,8 no Brasil, 14,1 nos outros países) também seguem o país do celular. A troca de moeda não converte preços já anotados. A pressão do óleo aparece em psi nos dois sistemas.
+- **Atualizar a placa pelo celular, a partir da 1.8.0 (placa com programa 0.1.7):** o app traz o programa da placa e o envia por Bluetooth, com o motor
+  desligado, depois de um toque no botão BOOT. Se o novo não funcionar, a placa volta sozinha ao anterior. Só rodou em simulação.
 - Para ver sem a placa: na aba Carro, ligue "Modo de teste" e escolha "Placa própria simulada".
 
 ## Limites conhecidos

@@ -18,6 +18,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import com.example.agenticcar.text.Language
 import com.example.agenticcar.text.Texts
+import com.example.agenticcar.text.UnitSystem
+import com.example.agenticcar.text.Units
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -39,6 +41,8 @@ class ProgramaTest {
 
     @After fun fecha() {
         Texts.language = Language.PORTUGUESE
+        Units.system = UnitSystem.METRIC
+        Units.country = "BR"
         pagina.para()
         programa.encerra()
     }
@@ -155,6 +159,48 @@ class ProgramaTest {
         assertEquals(Language.ENGLISH, Texts.language)
     }
 
+    @Test fun `imperial vale em tudo o que aparece`() {
+        fun troca(para: String) = pede("POST", "/api/unidades", biscoito, "X-XJ: 1", corpo = """{"unidades":"$para"}""").codigo
+        pede("GET", "/?chave=${pagina.chaveDaTela}")
+        assertEquals(400, troca("xx"))
+        assertEquals(200, troca("METRIC"))
+        pede("POST", "/api/conectar", biscoito, "X-XJ: 1", corpo = """{"onde":"${SimScenario.BOARD.address}"}""")
+        esperaAte(oque = "viagem guardada na placa") { "\"daPlaca\":true" in pede("GET", "/api/viagens", biscoito).corpo }
+        fun resumo() = Json.parseToJsonElement(pede("GET", "/api/viagens", biscoito).corpo).jsonArray
+            .first { it.jsonObject["daPlaca"]!!.jsonPrimitive.content == "true" }.jsonObject
+        fun JsonObject.n(chave: String) = getValue(chave).jsonPrimitive.content.toDouble()
+        val metrico = resumo()
+        val id = metrico["id"]!!.jsonPrimitive.content
+        val aguaMetrica = pede("GET", "/api/serie?id=$id&sinais=5", biscoito).json["series"]!!.jsonArray[0].jsonObject["valores"]!!.jsonArray.map { it.jsonPrimitive.content }
+
+        assertEquals(200, troca("IMPERIAL"))
+        assertTrue("data-unidades=\"IMPERIAL\"" in pede("GET", "/", biscoito).corpo)
+        val imperial = resumo()
+        assertEquals(metrico.n("distancia") / 1.609344, imperial.n("distancia"), 0.001)
+        assertEquals(metrico.n("maxVelocidade") / 1.609344, imperial.n("maxVelocidade"), 0.001)
+        assertEquals(metrico.n("maxAgua") * 1.8 + 32, imperial.n("maxAgua"), 0.001)
+        val agua = pede("GET", "/api/serie?id=$id&sinais=5", biscoito).json["series"]!!.jsonArray[0].jsonObject
+        assertEquals("°F", agua["unidade"]!!.jsonPrimitive.content)
+        agua["valores"]!!.jsonArray.map { it.jsonPrimitive.content }.zip(aguaMetrica).filter { it.second != "null" }
+            .forEach { (f, c) -> assertEquals(c.toDouble() * 1.8 + 32, f.toDouble(), 0.2) }
+        val viagem = pede("GET", "/api/viagem?id=$id", biscoito).corpo
+        assertTrue("mph" in viagem && "°F" in viagem)
+        assertEquals(emptyList<String>(), Regex("[^\"]*(°C|km/h|\\d km\\b|kPa)[^\"]*").findAll(viagem).map { it.value }.toList())
+        assertTrue("Água (°F)" in pede("GET", "/api/viagem.csv?id=$id", biscoito).corpo.lines()[0])
+        // O que fica gravado e o que o Claude lê continuam em métrico.
+        assertTrue("max_speed_kmh\\\":${metrico.n("maxVelocidade")}" in runBlocking { programa.ferramentas.chama("list_trips", null) }.toString())
+
+        Unidades.inicia(Context(pasta.root), Locale.of("pt", "BR"))
+        assertEquals("a escolha vence o país", UnitSystem.IMPERIAL, Units.system)
+    }
+
+    @Test fun `sem escolha as unidades seguem o pais do Windows`() {
+        Unidades.inicia(Context(pasta.root), Locale.US)
+        assertEquals(UnitSystem.IMPERIAL, Units.system)
+        Unidades.inicia(Context(pasta.root), Locale.of("pt", "BR"))
+        assertEquals(UnitSystem.METRIC, Units.system)
+    }
+
     @Test fun `sem escolha segue o Windows`() {
         Idioma.inicia(Context(pasta.root), Locale.of("pt", "PT"))
         assertEquals(Language.PORTUGUESE, Texts.language)
@@ -191,6 +237,8 @@ class ProgramaTest {
         assertTrue("get_checkup" in nomes && "get_board_status" in nomes && Ferramentas.SO_NO_CELULAR.none { it in nomes })
         val instrucoes = c["instrucoes"]!!.jsonPrimitive.content
         assertTrue("Answer in the language the owner writes in" in instrucoes && "in Portuguese" !in instrucoes)
+        assertTrue("in the units the" in instrucoes.replace('\n', ' ') && "in Brazil;" !in instrucoes)
+        assertFalse(Regex("LANGUAGE|COUNTRY|PETROL|UNITS").containsMatchIn(instrucoes))
         assertTrue(c["ferramentas"]!!.jsonArray.all { "\"readOnlyHint\":true" in it.toString() })
     }
 

@@ -57,6 +57,8 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import com.example.agenticcar.text.Language
 import com.example.agenticcar.text.Texts
+import com.example.agenticcar.text.UnitSystem
+import com.example.agenticcar.text.Units
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -324,6 +326,40 @@ class AppScreensTest {
         parts.recorder().onDisconnected(t)
     }
 
+    /** From the button to the board answering with its new program, and the car read again afterwards. */
+    @Test
+    fun service_updatesTheBoard() {
+        shadowOf(app as Application).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.POST_NOTIFICATIONS)
+        fun command(action: String) = ObdLoggerService.intent(app, action).putExtra(ObdLoggerService.EXTRA_DEVICE_ADDRESS, SimScenario.BOARD.address)
+        waitFor("Carro")
+        assertTrue("no board, no card", texts().none { it == "Programa da placa" })
+        val service = Robolectric.buildService(ObdLoggerService::class.java, command(ObdLoggerService.ACTION_CONNECT)).create().startCommand(0, 1)
+        compose.waitUntil(40_000) { parts.state().obd.value is ObdConnectionState.Connected }
+        waitFor("A placa tem o programa 0.1.6, e este app traz o 0.1.7.")
+        compose.onNodeWithText("Atualizar a placa").performScrollTo()
+        shot("28-placa-atualizar")
+
+        val shadow = shadowOf(app)
+        while (shadow.nextStartedService != null) Unit
+        compose.onNodeWithText("Atualizar a placa").performClick()
+        compose.waitForIdle()
+        val asked = shadow.nextStartedService
+        assertEquals(ObdLoggerService.ACTION_UPDATE_BOARD, asked.action)
+        service.get().onStartCommand(asked, 0, 2)
+        compose.waitUntil(20_000) { texts().any { Regex("Enviando o programa: [1-9].*").matches(it) } }
+        assertTrue("one update at a time", texts().none { it == "Atualizar a placa" })
+        shot("29-placa-enviando")
+        compose.waitUntil(90_000) { texts().any { it == "Placa atualizada para o programa 0.1.7." } }
+        shot("30-placa-atualizada")
+        compose.waitUntil(40_000) { parts.state().obd.value is ObdConnectionState.Connected }
+        assertTrue(texts().none { it == "Atualizar a placa" })
+
+        service.get().onStartCommand(command(ObdLoggerService.ACTION_STOP), 0, 3)
+        compose.waitUntil(40_000) { parts.state().obd.value == ObdConnectionState.Disconnected }
+        service.destroy()
+        compose.waitUntil(10_000) { texts().none { it == "Programa da placa" } }
+    }
+
     /** The record is turned on by hand, on the screen, and holds what the board heard on the next connection. */
     @Test
     fun rawBusRecord_isTurnedOnAndShared() {
@@ -436,6 +472,69 @@ class AppScreensTest {
         assertEquals(Language.PORTUGUESE, Texts.language)
         compose.onNodeWithText("Diário").performClick()
         waitFor("Óleo do motor")
+    }
+
+    /** From metric to imperial on the screen itself, through the tabs, and back. */
+    @Test
+    fun units_changeEverywhereAtOnce() {
+        val now = System.currentTimeMillis()
+        runBlocking {
+            val d = parts.diary()
+            d.addFueling(FuelingEntity(t = now - 20 * 86_400_000L, km = 214_300.0, litres = 58.0, pricePerL = 6.29, fullTank = true))
+            d.addFueling(FuelingEntity(t = now - 5 * 86_400_000L, km = 214_700.0, litres = 61.5, pricePerL = 6.39, fullTank = true))
+        }
+        drive(SimScenario.OVERHEAT, 15)
+        val metric = Regex("""°C|km/h|km/L|\bkPa\b|\d km\b""")
+        fun assertImperial(where: String) {
+            compose.waitForIdle()
+            val left = texts().filter { metric.containsMatchIn(it) && "Imperial:" !in it }
+            assertTrue("$where: $left", left.isEmpty())
+        }
+        waitFor("Carro")
+        compose.onNodeWithText("Imperial").performScrollTo().performClick()
+        waitFor("Carro")
+        assertEquals(UnitSystem.IMPERIAL, Units.system)
+        compose.onNodeWithText("Unidades").performScrollTo()
+        shot("30-unidades")
+        assertImperial("car")
+        compose.onNodeWithText("Painel").performClick()
+        settle()
+        assertImperial("dashboard")
+        shot("31-imperial-painel")
+        compose.onNodeWithText("Check-up").performClick()
+        waitFor("°F")
+        assertImperial("check-up")
+        shot("32-imperial-checkup")
+        compose.onNodeWithText("Diário").performClick()
+        waitFor(" mi")
+        assertImperial("diary")
+        compose.onNodeWithText("Combustível").performClick()
+        waitFor("mpg")
+        assertImperial("fuel")
+        shot("33-imperial-combustivel")
+        compose.onNodeWithText("Viagens").performClick()
+        settle()
+        assertImperial("trips")
+        compose.onNodeWithText("Análise").performClick()
+        settle()
+        assertImperial("analysis")
+        val trip = runBlocking { parts.dao().recentTrips(1).first() }
+        val text = parts.checkup().text(trip, runBlocking { parts.checkup().check(trip) })
+        assertTrue(text, metric.find(text) == null)
+
+        compose.onNodeWithText("Carro").performClick()
+        compose.onNodeWithText("Métrico").performScrollTo().performClick()
+        waitFor("Carro")
+        assertEquals(UnitSystem.METRIC, Units.system)
+    }
+
+    /** A phone set to the United States opens in imperial units, with nobody choosing them. */
+    @Test
+    @Config(sdk = [35], qualifiers = "en-rUS-w360dp-h780dp-xxhdpi")
+    fun americanPhone_startsInImperial() {
+        waitFor("Logbook")
+        assertEquals(UnitSystem.IMPERIAL, Units.system)
+        assertEquals("\$", Units.currency)
     }
 
     /** A phone in any other language opens in English. */

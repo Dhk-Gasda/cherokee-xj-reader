@@ -23,6 +23,8 @@ import org.junit.Before
 import org.junit.Rule
 import com.example.agenticcar.text.Language
 import com.example.agenticcar.text.Texts
+import com.example.agenticcar.text.UnitSystem
+import com.example.agenticcar.text.Units
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -37,6 +39,8 @@ class DiaryDialogsTest {
     @Before
     fun portuguese() {
         Texts.language = Language.PORTUGUESE
+        Units.system = UnitSystem.METRIC
+        Units.country = "BR"
     }
 
     private fun type(field: String, text: String) = compose.onNodeWithText(field).performScrollTo().performTextReplacement(text)
@@ -98,6 +102,35 @@ class DiaryDialogsTest {
         assertEquals(Triple("Óleo", 5_000, null), saved)
     }
 
+    /** Typed in miles, gallons and dollars; kept in kilometres and litres. */
+    @Test
+    fun imperial_isStoredInMetric() {
+        Texts.language = Language.ENGLISH
+        Units.system = UnitSystem.IMPERIAL
+        Units.country = "US"
+        var fueling: FuelingEntity? = null
+        var item: Triple<String, Int?, Int?>? = null
+        show {
+            Column {
+                FuelingDialog(210_000.0, 0.9246, {}) { fueling = it }
+                ItemDialog(MaintenanceItemEntity(id = 1, name = "Freios", intervalKm = 4_828), {}, null) { name, km, months -> item = Triple(name, km, months) }
+            }
+        }
+        compose.onNodeWithText("130488").assertExists()
+        compose.onNodeWithText("3.500").assertExists()
+        type("Odometer (mi)", "130,500")
+        type("Gallons", "15.2")
+        type("Price per gallon (\$)", "3.459")
+        compose.onAllNodesWithText("Save")[0].performClick()
+        assertEquals(130_500 * 1.609344, fueling!!.km, 0.001)
+        assertEquals(15.2 * 3.785411784, fueling!!.litres, 1e-6)
+        assertEquals("what was paid", 15.2 * 3.459, fueling!!.litres * fueling!!.pricePerL, 1e-6)
+
+        compose.onNodeWithText("3000").assertExists()
+        compose.onAllNodesWithText("Save")[1].performClick()
+        assertEquals("opening and saving does not drift", Triple("Freios", 4_828, null), item)
+    }
+
     @Test
     fun english_readsEnglishNumbersAndKeepsSuggestionsTranslatable() {
         Texts.language = Language.ENGLISH
@@ -109,7 +142,7 @@ class DiaryDialogsTest {
                 ItemDialog(MaintenanceItemEntity(id = 1, name = "Freios"), {}, null) { name, _, _ -> renamed = name }
             }
         }
-        type("Mileage (km)", "214,700")
+        type("Odometer (km)", "214,700")
         type("Litres", "61.5")
         compose.onNodeWithText("6.39").assertExists()
         compose.onAllNodesWithText("Save")[0].performClick()

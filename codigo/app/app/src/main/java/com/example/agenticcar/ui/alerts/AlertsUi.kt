@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -58,12 +59,14 @@ import com.example.agenticcar.data.VehicleProfile
 import com.example.agenticcar.data.VehicleSettings
 import com.example.agenticcar.diary.decimalText
 import com.example.agenticcar.diary.parseDecimal
+import com.example.agenticcar.text.Units
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.math.roundToLong
 
 @HiltViewModel
 class AlertsViewModel @Inject constructor(
@@ -207,20 +210,24 @@ fun AlertsCard(modifier: Modifier = Modifier, viewModel: AlertsViewModel = hiltV
                     Text(stringResource(if (expanded) R.string.action_hide else R.string.alerts_levels))
                 }
             }
-            if (expanded) LevelFields(saved, viewModel.defaults, viewModel::save, viewModel::reset)
+            // Figures half typed in one system must not come back as if they were in the other.
+            if (expanded) key(Units.system) { LevelFields(saved, viewModel.defaults, viewModel::save, viewModel::reset) }
         }
     }
 }
 
 @Composable
 private fun LevelFields(saved: AlertThresholds, defaults: AlertThresholds, onSave: (AlertThresholds) -> Unit, onReset: () -> Unit) {
-    fun show(v: Double) = decimalText(v).removeSuffix(".0").removeSuffix(",0")
-    var attention by rememberSaveable(saved) { mutableStateOf(show(saved.coolantAttentionC)) }
-    var critical by rememberSaveable(saved) { mutableStateOf(show(saved.coolantCriticalC)) }
+    fun show(v: Double) = decimalText((v * 10).roundToLong() / 10.0).removeSuffix(".0").removeSuffix(",0")
+    fun degrees(celsius: Double) = show(Units.shown(celsius, "°C"))
+    // A level left as it was is kept to the last decimal, not converted back and forth.
+    fun celsius(text: String, before: Double) = if (text == degrees(before)) before else parseDecimal(text)?.let { Units.metric(it, "°C") }
+    var attention by rememberSaveable(saved) { mutableStateOf(degrees(saved.coolantAttentionC)) }
+    var critical by rememberSaveable(saved) { mutableStateOf(degrees(saved.coolantCriticalC)) }
     var low by rememberSaveable(saved) { mutableStateOf(show(saved.chargingLowV)) }
     var high by rememberSaveable(saved) { mutableStateOf(show(saved.chargingHighV)) }
     var battery by rememberSaveable(saved) { mutableStateOf(show(saved.batteryLowV)) }
-    val values = listOf(attention, critical, low, high, battery).map { parseDecimal(it) }
+    val values = listOf(celsius(attention, saved.coolantAttentionC), celsius(critical, saved.coolantCriticalC)) + listOf(low, high, battery).map { parseDecimal(it) }
     val edited = if (values.any { it == null }) {
         null
     } else {
@@ -251,7 +258,7 @@ private fun LevelField(label: Int, value: String, onChange: (String) -> Unit) {
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
-        label = { Text(stringResource(label)) },
+        label = { Text(stringResource(label, Units.name("°C"))) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         modifier = Modifier.fillMaxWidth(),

@@ -1,6 +1,7 @@
 package com.example.agenticcar.service
 
 import com.example.agenticcar.text.AppLanguage
+import com.example.agenticcar.text.AppUnits
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import android.content.res.Resources
@@ -42,8 +43,11 @@ import com.example.agenticcar.data.recording.TelemetryRecorder
 import com.example.agenticcar.protocol.obd.PidCatalog
 import com.example.agenticcar.service.board.BleBoardTransport
 import com.example.agenticcar.service.board.BoardLink
+import com.example.agenticcar.service.board.BoardUpdater
 import com.example.agenticcar.service.board.RawBusLog
+import com.example.agenticcar.service.board.RawBusSink
 import com.example.agenticcar.service.board.SimulatedBoardTransport
+import com.example.agenticcar.service.board.SimulatedProgram
 import com.example.agenticcar.service.board.SimulatedTrips
 import com.example.agenticcar.di.ApplicationScope
 import com.example.agenticcar.protocol.mcp.CloudflareTunnel
@@ -93,6 +97,7 @@ class ObdLoggerService : Service() {
     @Inject lateinit var rawBusLog: RawBusLog
     @Inject lateinit var alerts: AlertMonitor
     @Inject lateinit var boardTrips: BoardTripImporter
+    @Inject lateinit var boardUpdater: BoardUpdater
     @Inject @ApplicationScope lateinit var appScope: CoroutineScope
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -128,6 +133,7 @@ class ObdLoggerService : Service() {
         when (intent?.action) {
             ACTION_SILENCE -> alerts.silence()
             ACTION_CONNECT -> intent.getStringExtra(EXTRA_DEVICE_ADDRESS)?.let(::startObd)
+            ACTION_UPDATE_BOARD -> intent.getStringExtra(EXTRA_DEVICE_ADDRESS)?.let { startObd(it, updateFirst = true) }
             ACTION_DISCONNECT -> stopObd()
             ACTION_MCP_START -> startMcp()
             ACTION_MCP_STOP -> stopMcp()
@@ -162,9 +168,15 @@ class ObdLoggerService : Service() {
 
     // region OBD
 
-    private fun startObd(address: String) {
-        obdJob?.cancel()
+    private fun startObd(address: String, updateFirst: Boolean = false) {
+        val before = obdJob
+        before?.cancel()
         obdJob = serviceScope.launch {
+            if (updateFirst) {
+                // Android allows one link to the board at a time, so the old one ends first.
+                before?.join()
+                updateBoard(address)
+            }
             launch { alerts.run() }
             launch {
                 while (isActive) {
@@ -177,6 +189,18 @@ class ObdLoggerService : Service() {
             // GPS shares the OBD session's lifetime: stopping the session stops location updates.
             launch { recordGps(simulated = SimScenario.byAddress(address) != null) }
             connectLoop(address)
+        }
+    }
+
+    private suspend fun updateBoard(address: String) {
+        val lock = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "$packageName:placa")
+        lock.setReferenceCounted(false)
+        lock.acquire(UPDATE_LIMIT_MILLIS)
+        try {
+            telemetryState.setObd(ObdConnectionState.Connecting(address))
+            boardUpdater.run(address) { boardLink(address, null)!!.also { activeLink = it } }
+        } finally {
+            lock.release()
         }
     }
 
@@ -230,10 +254,29 @@ class ObdLoggerService : Service() {
         obdJob?.cancel()
         obdJob = null
         activeLink?.close()
+        boardUpdater.forget()
         alerts.reset()
         NotificationManagerCompat.from(this).cancel(ALERT_NOTIFICATION_ID)
         recorder.onDisconnected(System.currentTimeMillis())
         telemetryState.setObd(ObdConnectionState.Disconnected)
+    }
+
+    /** Kept here so that the simulated board remembers its new program between connections. */
+    private val simulatedProgram = SimulatedProgram()
+
+    /** A link to our own board, real or simulated; null when [address] is some other reader. */
+    private suspend fun boardLink(address: String, raw: RawBusSink?): BoardLink? {
+        val scenario = SimScenario.byAddress(address)
+        val transport = when {
+            scenario?.board == true -> SimulatedBoardTransport(scenario, trips = SimulatedTrips.sample(), program = simulatedProgram)
+            scenario != null -> return null
+            else -> {
+                val adapter = getSystemService(BluetoothManager::class.java)?.adapter ?: return null
+                if (!BleBoardTransport.isBoard(applicationContext, adapter, address)) return null
+                BleBoardTransport(applicationContext, adapter)
+            }
+        }
+        return BoardLink(transport, telemetryState::setBoardMode, raw, onHello = { boardUpdater.onHello(address, it) })
     }
 
     /** Connects, initialises and polls; reconnects with a delay after any link failure. */
@@ -250,13 +293,8 @@ class ObdLoggerService : Service() {
             var taken = false
             var ready = false
             val raw = if (developer.rawBus.value) rawBusLog.open(simulated = scenario != null) else null
-            val link: Elm327Link = when {
-                scenario?.board == true -> BoardLink(SimulatedBoardTransport(scenario, trips = SimulatedTrips.sample()), telemetryState::setBoardMode, raw)
-                scenario != null -> SimulatedCherokeeLink(scenario)
-                BleBoardTransport.isBoard(applicationContext, requireNotNull(adapter), address) ->
-                    BoardLink(BleBoardTransport(applicationContext, adapter), telemetryState::setBoardMode, raw)
-                else -> ObdBluetoothManager(applicationContext, adapter)
-            }
+            val link: Elm327Link = boardLink(address, raw)
+                ?: if (scenario != null) SimulatedCherokeeLink(scenario) else ObdBluetoothManager(applicationContext, requireNotNull(adapter))
             activeLink = link
             var bringing: Job? = null
             try {
@@ -394,7 +432,7 @@ class ObdLoggerService : Service() {
 
     /** A heads-up warning over whatever app is in front, with a button to silence the sound. */
     private suspend fun keepAlertNotificationUpdated() {
-        combine(alerts.state, AppLanguage.current) { s, language -> language to s.active.firstOrNull()?.let { it to s.silenced } }
+        combine(alerts.state, AppLanguage.current, AppUnits.current) { s, language, units -> (language to units) to s.active.firstOrNull()?.let { it to s.silenced } }
             // The value changes with every reading; the notification only needs the level.
             .distinctUntilChanged { (oldLanguage, old), (newLanguage, new) ->
                 oldLanguage == newLanguage && old?.first?.kind == new?.first?.kind && old?.first?.level == new?.first?.level && old?.second == new?.second
@@ -503,6 +541,7 @@ class ObdLoggerService : Service() {
 
     companion object {
         const val ACTION_CONNECT = "com.example.agenticcar.action.CONNECT"
+        const val ACTION_UPDATE_BOARD = "com.example.agenticcar.action.UPDATE_BOARD"
         const val ACTION_DISCONNECT = "com.example.agenticcar.action.DISCONNECT"
         const val ACTION_MCP_START = "com.example.agenticcar.action.MCP_START"
         const val ACTION_MCP_STOP = "com.example.agenticcar.action.MCP_STOP"
@@ -533,6 +572,8 @@ class ObdLoggerService : Service() {
             obd is ObdConnectionState.Connected || obd is ObdConnectionState.Initializing ||
                 obd !is ObdConnectionState.Disconnected && (alarmActive || (gpsKmh ?: 0.0) >= DRIVING_KMH)
 
+        /** Only a limit for the processor lock; the update itself takes a few minutes. */
+        private const val UPDATE_LIMIT_MILLIS = 1_800_000L
         private const val BRINGING_LIMIT_MILLIS = 300_000L
         private const val WIFI_LOSS_DEBOUNCE_MILLIS = 3_000L
 

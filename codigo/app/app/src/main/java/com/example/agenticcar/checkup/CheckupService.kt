@@ -1,6 +1,7 @@
 package com.example.agenticcar.checkup
 
 import com.example.agenticcar.text.Texts
+import com.example.agenticcar.text.Units
 import com.example.agenticcar.text.tr
 import com.example.agenticcar.alerts.AlertSettings
 import com.example.agenticcar.data.EngineState
@@ -68,7 +69,7 @@ class CheckupService @Inject constructor(
             val start = Instant.ofEpochMilli(trip.id).atZone(ZoneId.systemDefault())
                 .format(DateTimeFormatter.ofPattern(tr("dd/MM/yyyy HH:mm"), Texts.locale))
             appendLine(tr("Check-up: {0}", car.title) + (car.displacementL?.let { tr(", motor {0}", it) } ?: "") + if (trip.simulated) tr(" - DADOS SIMULADOS") else "")
-            appendLine(tr("Viagem de {0}, %.1f km", start).format(trip.distanceKm))
+            appendLine(tr("Viagem de {0}, {1}", start, Units.text(trip.distanceKm, "km", 1)))
             appendLine(tr("Motor nesta viagem: {0}", EngineState.decode(trip.engineState).label))
             if (car.notes.isNotBlank()) appendLine(tr("Anotações do dono: {0}", car.notes))
             if (car.year != VehicleProfile.REFERENCE_YEAR) appendLine(tr("Os limites deste check-up são da 4.0 de 1998."))
@@ -81,7 +82,7 @@ class CheckupService @Inject constructor(
             }
             appendLine()
             appendLine(tr("Por situação (tempo; rpm; água; tensão; ajuste de combustível; coletor; ar de admissão):"))
-            fun n(v: Double?, d: Int, unit: String) = v?.let { "%.${d}f".format(it) + " $unit" } ?: tr("sem leitura")
+            fun n(v: Double?, d: Int, unit: String) = v?.let { Units.text(it, unit, d) } ?: tr("sem leitura")
             fun list(regimes: List<RegimeStats>) = regimes.forEach { r ->
                 appendLine("- ${r.regime.label}: ${r.seconds} s; ${n(r.rpm, 0, "rpm")}; ${n(r.coolantC, 0, "°C")}; ${n(r.volts, 1, "V")}; ${n(r.trimPct, 0, "%")}; ${n(r.mapKpa, 0, "kPa")}; ${n(r.intakeAirC, 0, "°C")}")
             }

@@ -72,7 +72,7 @@ void iniciaMedidas() {
 
 uint16_t bateriaMv() {
 #if CONFIG_LEITOR_BANCADA
-  return 13820;
+  return 12600;
 #else
   int soma = 0;
   for (int i = 0; i < 16; i++) {

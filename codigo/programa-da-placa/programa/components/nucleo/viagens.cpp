@@ -15,7 +15,6 @@ constexpr uint16_t kCarregandoMv = 13500;
 constexpr uint32_t kRapidas = 10, kOutras = 50, kRepete = 100;
 constexpr uint32_t kPaginaVelha = 250;        // cabe em 1 byte, e limita o que se perde sem energia
 
-uint32_t le32(const uint8_t* p) { return le16(p) | (uint32_t)le16(p + 2) << 16; }
 
 bool inteira(const uint8_t* p) {
   return p[kPagMarca] == kMarcaPagina && p[kPagUsados] <= kPagSoma - kPagRegistros &&

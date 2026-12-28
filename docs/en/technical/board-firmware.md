@@ -1,4 +1,4 @@
-# Firmware notes (version 0.1.6, read only)
+# Firmware notes (version 0.1.7, read only)
 
 This is the software inside the board's ESP32-S3, in `codigo/programa-da-placa`. It listens to the vehicle and sends the data to the phone (Bluetooth) or the computer (USB-C), using [protocol version 1](board-protocol.md).
 
@@ -41,12 +41,18 @@ This is the software inside the board's ESP32-S3, in `codigo/programa-da-placa`.
 - **Waking up:** it wakes when the vehicle talks on the CCD again, with a tap on BOOT or, within 1 minute, when the alternator is charging. While asleep it does not show up in Bluetooth.
 - **Current while asleep:** by calculation, the whole 0.2 board draws about 1 mA, less than 1 Ah per month; it still has to be measured. If the vehicle will be parked for weeks, turn the LIGA (power) switch off.
 
+## Updating from the phone
+
+Since 0.1.7, app 1.8.0 or newer carries the board firmware and sends it over Bluetooth. Turn the engine off, tap BOOT and, within 2 minutes, tap "Update the board" in the Car tab. The passkey, the paired phones and the trips stay. If the new firmware does not work, the board goes back to the previous one by itself.
+
+Boards with 0.1.6 or older must go to 0.1.7 once over USB-C, below: what restores the previous firmware is the bootloader, which also changed.
+
 ## Flashing the board
 
 Over USB-C, holding BOOT, tapping RESET and releasing BOOT. With [esptool](https://github.com/espressif/esptool):
 
 - First time: `python -m esptool --chip esp32s3 write-flash 0x0 leitor-xj-completo.bin`
-- Update, keeping the passkey and phones: `python -m esptool --chip esp32s3 write-flash 0x20000 leitor-xj.bin`
+- Update, keeping the passkey and phones: `python -m esptool --chip esp32s3 write-flash 0x0 bootloader.bin 0xf000 ota_data_initial.bin 0x20000 leitor-xj.bin`. All three files are needed: after an update from the phone, the board may be using the second slot in memory, and flashing only `leitor-xj.bin` would change nothing
 
 The files are in `codigo/programa-da-placa/gravar`. The complete file erases the passkey and the paired phones.
 
@@ -70,7 +76,7 @@ You need ESP-IDF 5.5.7 (with `export.sh` loaded). In `codigo/programa-da-placa/p
 - `testes/roda.sh` (inside the project folder, or with the path to `exemplos.json`) tests the logic on the computer with a simulated vehicle that enforces the standard's timing.
 - `./compila.sh bancada` and `bancada/roda_qemu.py` run the built firmware on a simulated ESP32-S3 ([Espressif's QEMU](https://github.com/espressif/qemu)), with a fake vehicle on the serial ports.
 
-**Covered:** frames, filter, counters, OBD session, refusals, SCI, timing, lost or damaged bytes and trip recording, including with memory full, damaged and power lost midway.
+**Covered:** frames, filter, counters, OBD session, refusals, SCI, timing, lost or damaged bytes, firmware update and trip recording, including with memory full, damaged and power lost midway.
 **Not covered:** real Bluetooth and USB, battery measurement, sleep, the trip clock across sleep, electrical levels and the behavior of the 1998 XJ.
 
 ## Where each fact came from
@@ -94,13 +100,14 @@ New program. The Chrysler Scanner source code was not opened, copied or translat
 3. **Key bytes of the 1998 XJ.** The firmware accepts 08 08 and 94 94, those of ISO 9141-2.
 4. **CCD silence on the ESP32-S3.** The chip closes a message after about 11 bits of silence. Between two messages there are at least 12. If they still merge, the firmware separates them by checksum.
 
-## What changed in 0.1.6
+## What changed in 0.1.7
 
-The change serves the computer program.
+The change is updating from the phone.
 
-- **USB:** while connected over USB, the board cannot know whether the computer program was closed. Now, after 30 seconds without any USB request, it ends the conversation and goes back to recording trips by itself. Before, it stayed idle until the cable was unplugged.
-- **Bluetooth, recording and protocol:** the same as in 0.1.5. App 1.6.0 or newer still works.
+- **Bluetooth update:** app 1.8.0 or newer sends the board firmware. The engine must be off, and BOOT must have been tapped within the last 2 minutes. The board checks the whole file before using it.
+- **Goes back by itself:** if the new firmware does not talk to the phone, the board returns to the previous one.
+- **Boards with 0.1.6 or older** are flashed with 0.1.7 once over USB, with three files, to keep the passkey and the phones. The command is above.
 - **Vehicle:** nothing changed in what the board transmits. It still only reads.
 
-**Tested:** 5,165,956 checks on the computer, 0 failures. The built firmware ran on the simulated chip (QEMU) and talked to the computer program over a simulated serial port: it delivered a recorded trip and, 30 seconds after the program closed, went back to recording by itself.
-**Not tested:** real board, phone and vehicle.
+**Tested:** 5,166,502 checks on the computer, 0 failures. On the simulated chip (QEMU), 23 checks, 0 failures: it refused a damaged firmware, switched to the new one, went back to the previous one and kept the new one when it worked.
+**Not tested:** real board, phone and vehicle. No real Bluetooth transfer has happened yet.

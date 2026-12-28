@@ -20,6 +20,7 @@ enum Codigo : uint8_t {
   kObdFechado = 10,
   kSomaErrada = 11,
   kFalhaInterna = 12,
+  kMotorLigado = 13,  // só para trocar o programa da placa
 };
 
 // Nenhum pedido prende as linhas por mais que isto, seja qual for o prazo pedido: só há um pedido por vez.

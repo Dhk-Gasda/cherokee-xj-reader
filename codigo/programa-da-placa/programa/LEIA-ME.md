@@ -1,4 +1,4 @@
-# Programa da placa (versão 0.1.6, só leitura)
+# Programa da placa (versão 0.1.7, só leitura)
 
 É o programa que fica dentro do ESP32-S3 da placa própria. Ele ouve o carro e manda os dados para o celular (Bluetooth) ou para o computador (USB-C), no [protocolo versão 1](../protocolo/protocolo-placa-celular.md).
 
@@ -39,18 +39,24 @@
 - **Luzes:** azul fixa, celular conectado; azul piscando, aceitando celular novo; amarela, carro falando na rede CCD; vermelha, bateria abaixo de 9 V.
 - **Sono:** o pino 16 do carro tem 12 V o tempo todo. Depois de 15 minutos com o carro parado, a placa dorme, mesmo com o celular conectado. Carro parado quer dizer: nenhuma conversa válida na CCD, nenhuma resposta do carro ao diagnóstico e bateria abaixo de 13,2 V. Se a bateria ficar abaixo de 12,0 V, a espera cai para 2 minutos. Com um computador ligado na USB-C ela não dorme, então tire o cabo ao terminar. Antes de dormir com o celular conectado, ela avisa o app. Ela acorda quando o carro volta a falar na CCD, com um toque no BOOT ou, em até 1 minuto, quando o alternador carrega. Dormindo, ela não aparece no Bluetooth. Pela conta, a placa 0.2 inteira gasta cerca de 1 mA dormindo, menos de 1 Ah por mês; falta medir. Para o carro parado por semanas, desligar a chave LIGA.
 
+## Atualizar pelo celular
+
+A partir da 0.1.7, o app 1.8.0 ou mais novo traz o programa da placa e o envia por Bluetooth. Desligue o motor, toque no BOOT e, em até 2 minutos, toque em "Atualizar a placa", na aba Carro. A senha, os celulares pareados e as viagens ficam. Se o programa novo não funcionar, a placa volta sozinha ao anterior.
+
+Placas com a 0.1.6 ou mais antiga precisam ir para a 0.1.7 uma vez pela USB-C, abaixo: quem devolve o programa anterior é o iniciador, que também mudou.
+
 ## Gravar na placa
 
 Pela USB-C, segurando BOOT, tocando RESET e soltando BOOT. Com o [esptool](https://github.com/espressif/esptool):
 
 - Primeira vez: `python -m esptool --chip esp32s3 write-flash 0x0 leitor-xj-completo.bin`
-- Atualização, mantendo a senha e os celulares: `python -m esptool --chip esp32s3 write-flash 0x20000 leitor-xj.bin`
+- Atualização, mantendo a senha e os celulares: `python -m esptool --chip esp32s3 write-flash 0x0 bootloader.bin 0xf000 ota_data_initial.bin 0x20000 leitor-xj.bin`. Os três arquivos são necessários: depois de uma troca pelo celular, a placa pode estar usando o segundo lugar da memória, e gravar só o `leitor-xj.bin` não mudaria nada
 
 O arquivo completo apaga a senha e os celulares pareados.
 
 ## Para o revisor
 
-- Feito para a placa 0.2. Pinos: `main/pinos.h`, copiados de `placa/fonte/circuito.py`.
+- Feito para a placa 0.2. Pinos: `main/pinos.h`, copiados de [circuito.py](../../../placa-0.2/fonte/circuito.py).
 - Mensagens de depuração saem na barra "Serial", em 115200.
 - Testar primeiro sem carro. Conferir com osciloscópio, ao ligar e ao reiniciar, que os pinos 3, 6, 7, 9, 11, 12, 14 e 15 não recebem pulso.
 - Conferir o sono: com 12,5 V, sem carro e com o app conectado, a placa deve dormir em 15 minutos. Com ela dormindo, conferir que ruído na CCD não a acorda sem parar: qualquer nível baixo no pino acorda, e ela fica mais 15 minutos ligada.
@@ -68,5 +74,5 @@ Precisa do ESP-IDF 5.5.7 (`export.sh` carregado).
 - `testes/roda.sh` (dentro da pasta do projeto, ou com o caminho de `exemplos.json`) testa a lógica no computador com um carro simulado que cobra os tempos da norma.
 - `./compila.sh bancada` e `bancada/roda_qemu.py` rodam o programa compilado em um ESP32-S3 simulado ([QEMU da Espressif](https://github.com/espressif/qemu)), com um carro de mentira nas seriais.
 
-**Coberto:** quadros, filtro, contadores, sessão OBD, recusas, SCI, tempos, bytes perdidos ou estragados e gravação de viagens, inclusive com memória cheia, estragada e queda de energia no meio.
+**Coberto:** quadros, filtro, contadores, sessão OBD, recusas, SCI, tempos, bytes perdidos ou estragados, troca do programa e gravação de viagens, inclusive com memória cheia, estragada e queda de energia no meio.
 **Não coberto:** Bluetooth e USB de verdade, medida da bateria, sono, relógio das viagens através do sono, níveis elétricos e o comportamento da XJ 98.

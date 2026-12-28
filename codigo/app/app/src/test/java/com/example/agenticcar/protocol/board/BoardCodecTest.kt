@@ -64,9 +64,12 @@ class BoardCodecTest {
         assertEquals(listOf(CcdState.ALIVE, CcdState.SILENT), beats.map { it.ccd })
     }
 
-    /** Sending on the CCD network, the SCI line and programming need a decision of the owner first. */
+    /**
+     * Sending on the CCD network, the SCI line and programming the car need a decision of the owner first.
+     * 70 to 73 replace the program of the board itself, by the owner's decision of 2026-12-28; the car hears nothing of it.
+     */
     @Test
     fun appHasNoWritingRequests() {
-        assertEquals(setOf(0x01, 0x10, 0x11, 0x20, 0x30, 0x31, 0x32, 0x50, 0x51), BoardRequest.entries.map { it.type }.toSet())
+        assertEquals(setOf(0x01, 0x10, 0x11, 0x20, 0x30, 0x31, 0x32, 0x50, 0x51, 0x70, 0x71, 0x72, 0x73), BoardRequest.entries.map { it.type }.toSet())
     }
 }

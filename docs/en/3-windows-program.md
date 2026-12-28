@@ -8,12 +8,12 @@ It reads the project board over USB. **It does not work with a common OBD2 adapt
 
 ## Explore without the board
 
-1. Extract all of `instalar/cherokee-xj-windows-0.2.0.zip` into a folder of yours.
+1. Extract all of `instalar/cherokee-xj-windows-0.3.0.zip` into a folder of yours.
 2. Open **Cherokee XJ.exe**. Nothing else needs to be installed.
 3. Windows may show a blue warning, because the program does not have a paid signature. If you downloaded it from the project's official page, click **More info** and then **Run anyway**. If in doubt, do not open it.
 4. Under **More options**, choose **Simulated reader board** and click **Connect to it**.
 
-The program is in English and Portuguese, in the list at the top of the window. Until you choose, it follows Windows.
+The program is in English and Portuguese, in the list at the top of the window. Next to it, choose metric or imperial units. Until you choose, both follow Windows.
 
 To close it completely, use **Close the program**, also under **More options**.
 

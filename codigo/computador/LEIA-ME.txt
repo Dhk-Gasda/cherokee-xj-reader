@@ -1,9 +1,9 @@
-CHEROKEE XJ NO COMPUTADOR, versão 0.2.0
+CHEROKEE XJ NO COMPUTADOR, versão 0.3.0
 
 English instructions: README.txt
 
 Lê a Cherokee pela nossa placa, ligada na USB do computador, e deixa o Claude consultar as leituras.
-A versão 0.1.0 já rodou em um Windows de verdade. O programa ainda não rodou com a placa de verdade nem no carro.
+As versões 0.1.0 e 0.2.0 já rodaram em um Windows de verdade. O programa ainda não rodou com a placa de verdade nem no carro.
 
 
 INSTALAR
@@ -14,6 +14,7 @@ INSTALAR
    depois em "Executar assim mesmo". Faça isso só com o arquivo baixado da página oficial do projeto.
 
 Idioma: português ou inglês, na lista do alto da janela. Sem escolha, segue o do Windows.
+Unidades: métrico (km, °C, kPa) ou imperial (milhas, °F, psi), na lista ao lado. Sem escolha, segue o país do Windows.
 
 Para conhecer sem a placa: em "Mais opções", escolha "Placa própria simulada" e clique em "Conectar nela".
 
@@ -51,4 +52,4 @@ ONDE FICAM OS DADOS
 Na pasta CherokeeXJ do seu usuário (C:\Users\seu nome\CherokeeXJ). Apagar essa pasta apaga as viagens deste computador.
 As viagens do celular ficam no celular; as da placa vão para os dois. Se algo der errado, o arquivo registro.txt dessa pasta ajuda a descobrir.
 
-Precisa do programa da placa 0.1.6. Com a 0.1.5 funciona, mas ao fechar o programa com o cabo ligado a placa não volta a gravar sozinha.
+Precisa do programa da placa 0.1.6 ou mais novo. Com a 0.1.5 funciona, mas ao fechar o programa com o cabo ligado a placa não volta a gravar sozinha.

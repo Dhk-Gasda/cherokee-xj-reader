@@ -16,6 +16,12 @@ class ServiceLauncher @Inject constructor(
             .putExtra(ObdLoggerService.EXTRA_DEVICE_ADDRESS, deviceAddress),
     )
 
+    /** Lets go of the car, sends the board its new program and connects again. */
+    fun updateBoard(deviceAddress: String) = send(
+        ObdLoggerService.intent(context, ObdLoggerService.ACTION_UPDATE_BOARD)
+            .putExtra(ObdLoggerService.EXTRA_DEVICE_ADDRESS, deviceAddress),
+    )
+
     fun disconnect() = send(ObdLoggerService.intent(context, ObdLoggerService.ACTION_DISCONNECT))
 
     fun setMcpEnabled(enabled: Boolean) = send(

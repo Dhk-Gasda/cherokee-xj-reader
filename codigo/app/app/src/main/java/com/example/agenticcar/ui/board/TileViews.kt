@@ -1,5 +1,7 @@
 package com.example.agenticcar.ui.board
 
+import com.example.agenticcar.text.UnitSystem
+import com.example.agenticcar.text.Units
 import com.example.agenticcar.text.tr
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -308,6 +310,9 @@ private fun ramp(f: Float): Color =
     if (f < 0.5f) lerp(RampLow, RampMid, (f * 2).coerceIn(0f, 1f)) else lerp(RampMid, RampHigh, ((f - 0.5f) * 2).coerceIn(0f, 1f))
 
 private val NICE_METRES = listOf(20, 50, 100, 200, 500, 1_000, 2_000, 5_000, 10_000, 20_000, 50_000)
+    .map { it.toDouble() to if (it >= 1_000) "${it / 1_000} km" else "$it m" }
+private val NICE_FEET = listOf(50, 100, 200, 500, 1_000).map { it * 0.3048 to "$it ft" } +
+    listOf(0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0).map { it * 1_609.344 to (if (it < 1) "½" else "%.0f".format(it)) + " mi" }
 private const val METRES_PER_DEGREE_LAT = 111_320.0
 
 /** ~60 m of latitude: a parked car is a dot rather than a zoomed-in scribble of GPS noise. */
@@ -409,7 +414,8 @@ private fun RouteTile(tile: Tile, data: TileData, mode: TileMode, label: String,
 
             // Scale bar, bottom-left.
             val metresPerPx = METRES_PER_DEGREE_LAT / scale
-            val metres = NICE_METRES.lastOrNull { it / metresPerPx <= size.width * 0.3 } ?: NICE_METRES.first()
+            val steps = if (Units.system == UnitSystem.IMPERIAL) NICE_FEET else NICE_METRES
+            val (metres, scaleLabel) = steps.lastOrNull { it.first / metresPerPx <= size.width * 0.3 } ?: steps.first()
             val barPx = (metres / metresPerPx).toFloat()
             val y = size.height - 4.dp.toPx()
             val tick = 4.dp.toPx()
@@ -417,7 +423,7 @@ private fun RouteTile(tile: Tile, data: TileData, mode: TileMode, label: String,
             drawLine(ink, Offset(0f, y), Offset(barPx, y), line)
             drawLine(ink, Offset(0f, y), Offset(0f, y - tick), line)
             drawLine(ink, Offset(barPx, y), Offset(barPx, y - tick), line)
-            val scaleText = measurer.measure(if (metres >= 1_000) "${metres / 1_000} km" else "$metres m", small)
+            val scaleText = measurer.measure(scaleLabel, small)
             drawText(scaleText, topLeft = Offset(barPx + 4.dp.toPx(), y - scaleText.size.height + 2.dp.toPx()))
 
             // North, top-right.

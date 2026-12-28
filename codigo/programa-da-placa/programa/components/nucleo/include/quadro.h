@@ -24,6 +24,7 @@ size_t montaQuadro(uint8_t* saida, uint8_t tipo, uint16_t seq, const uint8_t* da
 
 inline void poe16(uint8_t* p, uint16_t v) { p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); }
 inline void poe32(uint8_t* p, uint32_t v) { poe16(p, (uint16_t)v); poe16(p + 2, (uint16_t)(v >> 16)); }
+inline uint32_t le32(const uint8_t* p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
 inline uint16_t le16(const uint8_t* p) { return (uint16_t)(p[0] | p[1] << 8); }
 
 // Junta pedaços de qualquer tamanho e entrega só os quadros íntegros.

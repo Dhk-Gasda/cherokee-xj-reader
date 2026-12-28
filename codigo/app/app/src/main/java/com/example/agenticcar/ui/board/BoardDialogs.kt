@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.agenticcar.protocol.obd.PidCatalog
+import kotlin.math.roundToLong
 
 /** Signals worth putting on a tile: live ones first, then the rest of the catalogue by name. */
 private fun pickableSignals(liveIds: Set<Int>): List<Int> {
@@ -52,6 +53,8 @@ private fun pickableSignals(liveIds: Set<Int>): List<Int> {
     val all = (PidCatalog.knownSignals.map { it.id } + liveIds).distinct().filterNot { it in noise }
     return all.sortedWith(compareBy({ it !in liveIds }, { SignalStyle.label(it).lowercase() }))
 }
+
+private fun Tile.limitText(value: Double?): String? = value?.let { ((SignalStyle.shown(signalId, it) * 100).roundToLong() / 100.0).toString() }
 
 /** Adds or edits a tile: which signal, which kind of tile, and an optional fixed range. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -65,12 +68,15 @@ fun TileEditorDialog(
 ) {
     var signalId by rememberSaveable { mutableStateOf(initial?.signalId ?: PidCatalog.ID_RPM) }
     var type by rememberSaveable { mutableStateOf(initial?.type ?: TileType.GAUGE) }
-    var minText by rememberSaveable { mutableStateOf(initial?.min?.toString().orEmpty()) }
-    var maxText by rememberSaveable { mutableStateOf(initial?.max?.toString().orEmpty()) }
+    var minText by rememberSaveable { mutableStateOf(initial?.limitText(initial.min).orEmpty()) }
+    var maxText by rememberSaveable { mutableStateOf(initial?.limitText(initial.max).orEmpty()) }
     var expanded by remember { mutableStateOf(false) }
     val signals = remember(liveIds) { pickableSignals(liveIds) }
 
     fun parse(text: String) = text.trim().replace(',', '.').takeIf { it.isNotEmpty() }?.toDoubleOrNull()
+    // A limit left as it was is not converted back and forth.
+    fun limit(text: String, before: Double?): Double? =
+        if (initial != null && signalId == initial.signalId && before != null && text == initial.limitText(before)) before else parse(text)?.let { SignalStyle.stored(signalId, it) }
     val minValid = minText.isBlank() || parse(minText) != null
     val maxValid = maxText.isBlank() || parse(maxText) != null
 
@@ -154,7 +160,7 @@ fun TileEditorDialog(
         confirmButton = {
             TextButton(
                 enabled = minValid && maxValid,
-                onClick = { onSave(signalId, type, if (type == TileType.LAMP) null else parse(minText), parse(maxText)) },
+                onClick = { onSave(signalId, type, if (type == TileType.LAMP) null else limit(minText, initial?.min), limit(maxText, initial?.max)) },
             ) { Text(tr("Salvar")) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancelar")) } },

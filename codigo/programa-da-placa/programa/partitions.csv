@@ -1,5 +1,5 @@
-# Flash de 8 MB. Dois lugares para o programa, para no futuro atualizar pelo Bluetooth sem risco,
-# e o resto guardado para a gravação de viagens (pendência do projeto; nada usa ainda).
+# Flash de 8 MB. Dois lugares para o programa, para trocar pelo Bluetooth sem perder o que funciona,
+# e o resto para as viagens gravadas.
 nvs,      data, nvs,     0x9000,   0x6000
 otadata,  data, ota,     0xf000,   0x2000
 phy_init, data, phy,     0x11000,  0x1000

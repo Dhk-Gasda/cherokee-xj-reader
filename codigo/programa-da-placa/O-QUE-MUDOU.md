@@ -1,12 +1,11 @@
-# Programa da placa 0.1.6 (28/12/2026)
+# Programa da placa 0.1.7 (28/12/2026)
 
-Parte do 0.1.5. A mudança é para o programa do computador, que agora existe.
+Parte do 0.1.6. A mudança é a atualização pelo celular.
 
-- **O que mudou:** ligada na USB, a placa não tem como saber se o programa do computador foi fechado. Agora, com 30 segundos sem nenhum pedido pela USB, ela encerra a conversa e volta a gravar as viagens sozinha. Antes, ficava parada até tirarem o cabo.
-- **Bluetooth, gravação e protocolo:** iguais aos da 0.1.5. O app 1.6.0 ou mais novo continua servindo.
+- **Atualizar por Bluetooth:** o app 1.8.0 ou mais novo envia o programa da placa. Precisa do motor desligado e de um toque no botão BOOT, dado nos últimos 2 minutos. A placa confere o arquivo inteiro antes de usar.
+- **Volta sozinha:** se o programa novo não conversar com o celular, a placa volta ao anterior.
+- **Quem já tem a 0.1.6 ou mais antiga** grava a 0.1.7 uma vez pela USB, com três arquivos, para manter a senha e os celulares. O comando está em `programa/LEIA-ME.md`.
 - **Carro:** nada mudou no que a placa transmite. Continua só lendo.
 
-**Testado:** 5.165.956 conferências no computador, 0 falhas. O programa compilado rodou no chip simulado (QEMU) e conversou com o programa do computador por uma porta serial simulada: entregou uma viagem gravada e, 30 segundos depois de o programa fechar, voltou a gravar sozinho.
-**Não testado:** placa real, celular e carro.
-
-Os arquivos para gravar estão em `gravar/`, e o jeito de gravar, em `programa/LEIA-ME.md`.
+**Testado:** 5.166.502 conferências no computador, 0 falhas. No chip simulado (QEMU), 23 conferências, 0 falhas: recusou um programa estragado, trocou pelo novo, voltou ao anterior e manteve o novo quando ele funcionou.
+**Não testado:** placa real, celular e carro. O envio por Bluetooth de verdade ainda não aconteceu.

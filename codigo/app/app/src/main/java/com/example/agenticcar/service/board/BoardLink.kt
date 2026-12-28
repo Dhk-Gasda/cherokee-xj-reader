@@ -9,6 +9,7 @@ import com.example.agenticcar.protocol.board.BoardDecoder
 import com.example.agenticcar.protocol.board.BoardFrame
 import com.example.agenticcar.protocol.board.BoardHello
 import com.example.agenticcar.protocol.board.BoardNotice
+import com.example.agenticcar.protocol.board.BoardProgram
 import com.example.agenticcar.protocol.board.BoardRequest
 import com.example.agenticcar.protocol.board.BoardResult
 import com.example.agenticcar.protocol.board.CcdState
@@ -56,6 +57,7 @@ class BoardLink(
     private val onMode: (BoardMode) -> Unit = {},
     /** Gets every message of the network as it came. With it the board sends all of them, not only the known ones. */
     private val rawSink: RawBusSink? = null,
+    private val onHello: (BoardHello) -> Unit = {},
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
 ) : Elm327Link, BusSource, ModuleSource, TripSource {
 
@@ -67,6 +69,10 @@ class BoardLink(
     private val lock = Mutex()
     private var scope: CoroutineScope? = null
     private var hello: BoardHello? = null
+
+    /** Who answered, once connected. */
+    val board: BoardHello? get() = hello
+
     private var seq = 0
 
     @Volatile private var pending: Pending? = null
@@ -75,6 +81,7 @@ class BoardLink(
     @Volatile private var heartbeat: Heartbeat? = null
     @Volatile private var heartbeatAt = 0L
     @Volatile private var configuredAt = 0L
+    @Volatile private var updating = false
 
     private val spikes = SpikeFilter(SpikeFilter.BUS_RULES)
     private val lastPassed = HashMap<Int, Long>()
@@ -98,6 +105,7 @@ class BoardLink(
             ?: throw IOException(tr("A placa não respondeu ao app"))
         if (board.version != BoardCodec.VERSION) throw IOException(tr("A placa usa uma versão de comunicação que este app não conhece. Atualize o app."))
         hello = board
+        onHello(board)
         heartbeatAt = clock()
         if (board.can(BoardHello.CCD)) listenToCcd()
         own.launch {
@@ -247,6 +255,63 @@ class BoardLink(
 
     // endregion
 
+    // region the board's own program
+
+    /**
+     * Sends [program] whole. On return the board has checked it and is about to restart, or went quiet at the
+     * very end; either way only its version after the restart tells what it runs.
+     */
+    suspend fun update(program: BoardProgram, onProgress: (Int) -> Unit) {
+        updating = true
+        try {
+            val size = program.bytes.size
+            allowed(request(BoardRequest.UPDATE_START, le4(size), UPDATE_LONG_MS, attempts = 1))
+            var sent = 0
+            var stuck = 0
+            while (sent < size) {
+                val end = (sent + UPDATE_BLOCK_SIZE).coerceAtMost(size)
+                val block = IntArray(end - sent) { program.bytes[sent + it].toInt() and 0xFF }
+                val answer = request(BoardRequest.UPDATE_BLOCK, le4(sent) + block, UPDATE_BLOCK_MS, attempts = 4)
+                // After a lost answer the board says where it really is.
+                val next = answer?.takeIf { it.size >= 5 }?.number(1, 4)?.toInt()
+                if (answer?.first() == BoardResult.INVALID && next != null && next in 1..size && ++stuck <= MAX_UPDATE_JUMPS) {
+                    sent = next
+                    continue
+                }
+                allowed(answer)
+                sent = end
+                onProgress((100L * sent / size).toInt())
+            }
+            // The answer may be lost in the restart itself.
+            val answer = try {
+                request(BoardRequest.UPDATE_END, intArrayOf(), UPDATE_LONG_MS, attempts = 1)
+            } catch (e: IOException) {
+                null
+            }
+            if (answer != null) allowed(answer)
+        } finally {
+            updating = false
+        }
+    }
+
+    private fun allowed(answer: IntArray?) {
+        val why = when (answer?.first()) {
+            BoardResult.OK -> return
+            null -> tr("A placa não respondeu a tempo")
+            BoardResult.NOT_ALLOWED -> tr("Falta o toque no botão BOOT da placa. Toque nele e tente de novo em até 2 minutos.")
+            BoardResult.ENGINE_ON -> tr("Desligue o motor antes de atualizar a placa.")
+            BoardResult.LOW_VOLTAGE -> tr("A bateria do carro está fraca demais para atualizar agora.")
+            BoardResult.BUSY -> tr("A placa está ocupada. Tente de novo em um minuto.")
+            BoardResult.INTERNAL -> tr("O programa chegou estragado, e a placa o recusou.")
+            else -> tr("A placa recusou a atualização (código {0}).", answer.first())
+        }
+        throw IOException(why)
+    }
+
+    private fun le4(v: Int) = IntArray(4) { v shr 8 * it and 0xFF }
+
+    // endregion
+
     /** The answer, starting with its result, or null when the board stayed quiet. */
     private suspend fun request(kind: BoardRequest, data: IntArray, timeoutMs: Long = ANSWER_TIMEOUT_MS, attempts: Int = 2): IntArray? = lock.withLock {
         repeat(attempts) {
@@ -341,6 +406,11 @@ class BoardLink(
         var wasAlive = false
         while (failure == null) {
             delay(WATCH_PERIOD_MS)
+            if (updating) {
+                // The board leaves the car aside meanwhile, and writing its memory may hold the notices back.
+                heartbeatAt = clock()
+                continue
+            }
             val quietFor = clock() - heartbeatAt
             if (quietFor >= HEARTBEAT_LOST_MS) {
                 fail(IOException(tr("A placa parou de responder")))
@@ -407,6 +477,12 @@ class BoardLink(
         private const val OPEN_TIMEOUT_MS = 6_000L
         private const val MAX_CAR_WAIT_MS = 1_000L
         private const val MAX_BUSY = 5
+        /** Two full Bluetooth packets with the frame around it. */
+        private const val UPDATE_BLOCK_SIZE = 472
+        private const val UPDATE_BLOCK_MS = 5_000L
+        /** Clearing the memory before and checking the program after. */
+        private const val UPDATE_LONG_MS = 20_000L
+        private const val MAX_UPDATE_JUMPS = 20
         private const val BUSY_DELAY_MS = 100L
 
         const val HEARTBEAT_FRESH_MS = 3_000L

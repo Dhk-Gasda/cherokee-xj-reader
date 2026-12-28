@@ -2,6 +2,8 @@ package com.example.agenticcar.ui.theme
 
 import com.example.agenticcar.text.Language
 import com.example.agenticcar.text.Texts
+import com.example.agenticcar.text.UnitSystem
+import com.example.agenticcar.text.Units
 import com.example.agenticcar.text.tr
 import android.os.Build
 import androidx.compose.foundation.Canvas
@@ -53,6 +55,32 @@ fun LanguageCard(choice: Language?, onChoose: (Language?) -> Unit, modifier: Mod
             }
             SwitchRow(tr("Acompanha o celular"), tr("Português se o celular estiver em português, inglês nos outros casos"), choice == null) { on ->
                 onChoose(if (on) null else Texts.language)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun UnitsCard(choice: UnitSystem?, onChoose: (UnitSystem?) -> Unit, modifier: Modifier = Modifier) {
+    Card(modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(tr("Unidades"), style = MaterialTheme.typography.titleMedium)
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                UnitSystem.entries.forEachIndexed { i, system ->
+                    SegmentedButton(
+                        selected = choice == system,
+                        onClick = { onChoose(system) },
+                        shape = SegmentedButtonDefaults.itemShape(i, UnitSystem.entries.size),
+                    ) { Text(system.label) }
+                }
+            }
+            Text(
+                tr("Métrico: km, °C, kPa e litros. Imperial: milhas, °F, psi e galões americanos. A troca muda só o que aparece, não o que está gravado."),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            SwitchRow(tr("Segue o país do celular"), tr("Imperial nos Estados Unidos, métrico na maioria dos outros países"), choice == null) { on ->
+                onChoose(if (on) null else Units.system)
             }
         }
     }

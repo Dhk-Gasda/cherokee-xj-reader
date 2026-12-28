@@ -1,6 +1,7 @@
 package com.example.agenticcar.ui.board
 
 import com.example.agenticcar.text.Texts
+import com.example.agenticcar.text.Units
 import com.example.agenticcar.text.tr
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
@@ -184,7 +185,7 @@ private fun TripRow(trip: TripEntity, selected: Boolean, onToggle: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(local(trip.id).format(dayTime), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             Text(
-                String.format(Locale.getDefault(), "%.1f min · %.2f km%s", minutes, trip.distanceKm, trip.maxSpeedKmh?.let { tr(" · máx. %.0f km/h").format(it) } ?: ""),
+                String.format(Locale.getDefault(), "%.1f min · %s%s", minutes, Units.text(trip.distanceKm, "km", 2), trip.maxSpeedKmh?.let { tr(" · máx. {0}", Units.text(it, "km/h")) } ?: ""),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -267,7 +268,7 @@ private fun ResultHeader(result: AnalysisResult, onChange: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Text(
-                    String.format(Locale.getDefault(), tr("%d %s · %.1f min gravados · %.1f km"), result.tripCount, if (result.tripCount == 1) tr("viagem") else tr("viagens"), result.drivingMinutes, result.distanceKm),
+                    String.format(Locale.getDefault(), tr("%d %s · %.1f min gravados · %s"), result.tripCount, if (result.tripCount == 1) tr("viagem") else tr("viagens"), result.drivingMinutes, Units.text(result.distanceKm, "km", 1)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

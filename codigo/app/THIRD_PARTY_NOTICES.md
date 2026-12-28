@@ -17,6 +17,12 @@ components below, each under its own license.
 - Its Go module dependencies are distributed under their own (permissive) licenses, as listed in
   the upstream repository.
 
+## Reader board program (bundled file)
+
+- `assets/placa/leitor-xj.bin` is this project's own program for the reader board, version 0.1.7, licensed under GPL-3.0. It does not run on the
+  phone: the app only sends it to the board. Its source is in the project's `programa-da-placa` folder.
+- It is built with [ESP-IDF](https://github.com/espressif/esp-idf) 5.5.7 (Apache-2.0) and the components listed in that folder's `FONTES.md`.
+
 ## Libraries
 
 | Component | License |

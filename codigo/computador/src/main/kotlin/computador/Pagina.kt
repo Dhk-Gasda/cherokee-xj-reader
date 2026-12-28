@@ -17,6 +17,8 @@ import com.example.agenticcar.service.SimScenario
 import com.example.agenticcar.ui.alerts.message
 import com.example.agenticcar.text.Language
 import com.example.agenticcar.text.Texts
+import com.example.agenticcar.text.UnitSystem
+import com.example.agenticcar.text.Units
 import com.example.agenticcar.ui.board.SignalStyle
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
@@ -44,8 +46,6 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.Executors
-import kotlin.math.ceil
-import kotlin.math.log10
 
 /**
  * A tela e a porta de entrada da ponte do Claude, só para este computador.
@@ -119,7 +119,7 @@ class Pagina(private val programa: Programa, private val aoEncerrar: () -> Unit,
         if (x.requestMethod != "GET") throw Recusa(405, fala("Pedido recusado"))
         telaFechou = false
         when (caminho) {
-            "/" -> manda(x, 200, "text/html; charset=utf-8", recurso("tela.html").decodeToString().replace("lang=\"pt-BR\"", "lang=\"${Texts.language.tag}\"").toByteArray())
+            "/" -> manda(x, 200, "text/html; charset=utf-8", recurso("tela.html").decodeToString().replace("lang=\"pt-BR\"", "lang=\"${Texts.language.tag}\" data-unidades=\"${Units.system.name}\"").toByteArray())
             "/tela.js" -> arquivo(x, "tela.js", "text/javascript; charset=utf-8")
             "/ingles.js" -> arquivo(x, "ingles.js", "text/javascript; charset=utf-8")
             "/tela.css" -> arquivo(x, "tela.css", "text/css; charset=utf-8")
@@ -168,6 +168,7 @@ class Pagina(private val programa: Programa, private val aoEncerrar: () -> Unit,
             }
             "/api/desconectar" -> programa.conexao.desconecta()
             "/api/idioma" -> programa.falaEm(Language.entries.firstOrNull { it.tag == campo("idioma") } ?: throw Recusa(400, fala("Idioma desconhecido")))
+            "/api/unidades" -> programa.medeEm(UnitSystem.entries.firstOrNull { it.name == campo("unidades") } ?: throw Recusa(400, fala("Unidade desconhecida")))
             "/api/silenciar" -> programa.alarmes.silence()
             "/api/normal" -> {
                 val v = runBlocking { viagemDe(campo("viagem")) }
@@ -247,6 +248,9 @@ class Pagina(private val programa: Programa, private val aoEncerrar: () -> Unit,
         putJsonArray("idiomas") {
             Language.entries.forEach { i -> addJsonObject { put("codigo", i.tag); put("nome", i.label) } }
         }
+        putJsonArray("unidades") {
+            UnitSystem.entries.forEach { u -> addJsonObject { put("codigo", u.name); put("nome", u.label) } }
+        }
         putJsonArray("portas") {
             PlacaUsb.portas().forEach { p -> addJsonObject { put("nome", p.nome); put("descricao", p.descricao); put("placa", p.placa) } }
         }
@@ -260,7 +264,7 @@ class Pagina(private val programa: Programa, private val aoEncerrar: () -> Unit,
         id == PidCatalog.ID_MIL -> fala(if (v >= 0.5) "acesa" else "apagada")
         unidade == "bool" -> fala(if (v >= 0.5) "sim" else "não")
         !v.isFinite() -> "—"
-        else -> "%.${casas(id).coerceAtMost(3)}f".format(v)
+        else -> "%.${casas(id).coerceAtMost(3)}f".format(SignalStyle.shown(id, v))
     }
 
     private suspend fun viagens(): JsonElement = buildJsonArray {
@@ -271,10 +275,10 @@ class Pagina(private val programa: Programa, private val aoEncerrar: () -> Unit,
         put("id", v.id)
         put("inicio", local(v.id, fala("dd/MM/yyyy HH:mm")))
         put("minutos", programa.consultas.tripEndMs(v) / 60_000.0)
-        put("km", v.distanceKm)
-        put("maxKmh", v.maxSpeedKmh)
+        put("distancia", mostrado(v.distanceKm, "km"))
+        put("maxVelocidade", mostrado(v.maxSpeedKmh, "km/h"))
         put("maxRpm", v.maxRpm)
-        put("maxAgua", v.maxCoolantC)
+        put("maxAgua", mostrado(v.maxCoolantC, "°C"))
         put("simulada", v.simulated)
         put("daPlaca", BoardTripImporter.fromBoard(v))
         put("dataIncerta", BoardTripImporter.dateUnknown(v))
@@ -319,14 +323,16 @@ class Pagina(private val programa: Programa, private val aoEncerrar: () -> Unit,
         }
     }
 
+    private fun mostrado(v: Double?, unidade: String): Double? = v?.let { Units.shown(it, unidade) }
+
     private fun situacao(s: RegimeStats) = buildJsonObject {
         put("nome", s.regime.label)
         put("segundos", s.seconds)
         put("rpm", s.rpm)
-        put("agua", s.coolantC)
+        put("agua", mostrado(s.coolantC, "°C"))
         put("volts", s.volts)
         put("ajuste", s.trimPct)
-        put("coletor", s.mapKpa)
+        put("coletor", mostrado(s.mapKpa, "kPa"))
     }
 
     /** O que muda ao longo da viagem e tem significado conhecido, como no CSV do app. */
@@ -354,7 +360,7 @@ class Pagina(private val programa: Programa, private val aoEncerrar: () -> Unit,
                         put("casas", casas)
                         putJsonArray("valores") {
                             TelemetryQueries.resample(series[id].orEmpty(), 0, fim, pontos, "mean").forEach { x ->
-                                add(x?.let { ObdNumero.arredonda(it, casas + 1) })
+                                add(x?.let { ObdNumero.arredonda(SignalStyle.shown(id, it), casas + 1) })
                             }
                         }
                     }
@@ -437,7 +443,7 @@ class Pagina(private val programa: Programa, private val aoEncerrar: () -> Unit,
 
         private fun ordem(id: Int): Int = PRIMEIROS.indexOf(id).let { if (it >= 0) it else 1_000 + id }
 
-        private fun casas(id: Int) = if (id == PidCatalog.ID_RPM) 0 else ceil(-log10(PidCatalog.signal(id)?.resolution ?: 1.0) - 1e-9).toInt().coerceIn(0, 6)
+        private fun casas(id: Int) = if (id == PidCatalog.ID_RPM) 0 else SignalStyle.decimals(id)
 
         private fun local(t: Long, forma: String) =
             Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern(forma, Texts.locale))
@@ -451,7 +457,7 @@ class Pagina(private val programa: Programa, private val aoEncerrar: () -> Unit,
             for (segundo in 0..fimMs / 1_000) {
                 val t = segundo * 1_000
                 append(Csv.row(listOf(local(inicio + t, "HH:mm:ss"), segundo.toString()) + ids.map { id ->
-                    Csv.number(TelemetryQueries.valueAt(series.getValue(id), t), casas(id))
+                    Csv.number(TelemetryQueries.valueAt(series.getValue(id), t)?.let { SignalStyle.shown(id, it) }, casas(id))
                 }))
             }
         }

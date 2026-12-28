@@ -6,7 +6,7 @@ A free and open way to see, on your phone or computer, what your Cherokee knows 
 
 I'm Maycon, owner of a 1998 XJ 4.0 in Blumenau, Brazil. I made this project with the help of artificial intelligence (Claude, by Anthropic). I'm not selling anything. I want other owners to test it, criticize it and improve it.
 
-> **Warning: nothing here has run on a real vehicle yet.** The app and the Windows program have only been opened on one phone and one computer. Data reading has only been tested with a simulated Cherokee. Do not replace your gauges with the app.
+> **Warning: nothing here has run on a real vehicle yet.** The previous versions of the app (1.7.0) and of the Windows program (0.2.0) have been opened on one phone and one computer. The current ones have only been tested in simulation. Data reading has only been tested with a simulated Cherokee. Do not replace your gauges with the app.
 >
 > **The board has never been built or tested.** You are welcome to build it, at your own risk: it has 12 V and 20 V circuits that can burn the engine module if something is wrong. [Read this before building](placa-0.2/READ-BEFORE-BUILDING.md).
 
@@ -25,14 +25,14 @@ I'm Maycon, owner of a 1998 XJ 4.0 in Blumenau, Brazil. I made this project with
 
 | Part | What it is | Version | Status |
 |---|---|---|---|
-| Android app | Shows the data, warns about overheating, reads fault codes and saves trips | 1.7.0 | Can be tested with a common OBD2 adapter |
+| Android app | Shows the data, warns about overheating, reads fault codes and saves trips | 1.8.0 | Can be tested with a common OBD2 adapter |
 | Board | Our own reader, which also listens to the Cherokee's internal network | 0.2 | Experimental design, never built. **Builders wanted**, [at their own risk](placa-0.2/READ-BEFORE-BUILDING.md) |
-| Board firmware | What runs inside the board | 0.1.6 | Needs the board |
-| Windows program | Reads the board over USB and can be connected to Claude | 0.2.0 | Can be explored with the simulated board |
+| Board firmware | What runs inside the board | 0.1.7 | Needs the board |
+| Windows program | Reads the board over USB and can be connected to Claude | 0.3.0 | Can be explored with the simulated board |
 
 The app and the board, with the current software, **only read**. They do not clear codes and do not write anything to the vehicle.
 
-The app and the Windows program are available in English and Portuguese. In both languages, units stay in km, °C and Brazilian reais (R$).
+The app and the Windows program are available in English and Portuguese. Both have metric and imperial units.
 
 ## Folders
 

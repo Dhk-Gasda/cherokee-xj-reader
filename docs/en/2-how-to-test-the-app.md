@@ -1,6 +1,6 @@
 # How to test the app
 
-The app is in English and Portuguese. It opens in Portuguese on phones set to Portuguese and in English on all others. To change it, use **Idioma · Language** in the **Car** tab. Units stay in km, °C and R$. The app calls the adapter "reader".
+The app is in English and Portuguese. It opens in Portuguese on phones set to Portuguese and in English on all others. To change it, use **Idioma · Language** in the **Car** tab. For metric or imperial, use **Units** in the same tab; until you choose, they follow the phone's country. The app calls the adapter "reader".
 
 ## What you need
 
@@ -12,7 +12,7 @@ The app is in English and Portuguese. It opens in Portuguese on phones set to Po
 
 ## 1. Explore without the vehicle
 
-1. On the phone, open `instalar/cherokee-xj-1.7.0.apk`. Android will ask for permission to install an app from outside the store.
+1. On the phone, open `instalar/cherokee-xj-1.8.0.apk`. Android will ask for permission to install an app from outside the store.
 2. In the **Car** tab, turn on **Test mode**, near the bottom of the screen.
 3. In the adapter list, choose **Simulated Cherokee** and tap **Connect**.
 4. Look through the tabs. The numbers are made up.
@@ -61,7 +61,7 @@ Copy and fill in:
 XJ year and engine:
 Transmission:
 Phone and Android version:
-App version and language:
+App version, language and units:
 Adapter brand and model:
 Did it connect? Which protocol was shown?
 Data that appeared:

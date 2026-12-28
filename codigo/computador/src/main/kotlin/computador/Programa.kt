@@ -19,6 +19,7 @@ import com.example.agenticcar.protocol.mcp.TelemetryQueries
 import com.example.agenticcar.service.board.BoardTransport
 import com.example.agenticcar.service.board.RawBusLog
 import com.example.agenticcar.text.Language
+import com.example.agenticcar.text.UnitSystem
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,7 +33,7 @@ class Programa(val pasta: File) {
     val escopo = CoroutineScope(
         SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, e -> Log.e("Programa", "Erro em segundo plano", e) },
     )
-    private val contexto = Context(pasta.apply { mkdirs() }).also { Idioma.inicia(it) }
+    private val contexto = Context(pasta.apply { mkdirs() }).also { Idioma.inicia(it); Unidades.inicia(it) }
     private val banco = TelemetryDatabase.build(contexto)
     val dao = banco.telemetryDao()
     val estado = TelemetryState()
@@ -55,6 +56,8 @@ class Programa(val pasta: File) {
         Conexao(estado, gravador, alarmes, BoardTripImporter(escritor, banco, carro, niveis, contexto), bruto, escopo, portas, placaUsb)
 
     fun falaEm(idioma: Language) = Idioma.escolhe(contexto, idioma)
+
+    fun medeEm(sistema: UnitSystem) = Unidades.escolhe(contexto, sistema)
 
     /** Fecha a viagem em andamento e espera ela chegar ao disco. */
     fun encerra() {

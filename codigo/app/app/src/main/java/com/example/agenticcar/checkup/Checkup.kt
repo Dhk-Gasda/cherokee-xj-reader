@@ -1,5 +1,6 @@
 package com.example.agenticcar.checkup
 
+import com.example.agenticcar.text.Units
 import com.example.agenticcar.text.tr
 import com.example.agenticcar.alerts.AlertThresholds
 import com.example.agenticcar.data.EngineControl
@@ -31,14 +32,21 @@ data class Finding(
 )
 
 /** How the car was being driven; many faults only show in one of these. */
-enum class Regime(private val text: String) {
-    IDLE("Parado"),
-    SLOW("Até 20 km/h"),
-    CITY("20 a 60 km/h"),
-    ROAD("Acima de 60"),
-    DECEL("Reduzindo");
+enum class Regime {
+    IDLE,
+    SLOW,
+    CITY,
+    ROAD,
+    DECEL;
 
-    val label: String get() = tr(text)
+    val label: String
+        get() = when (this) {
+            IDLE -> tr("Parado")
+            SLOW -> tr("Até {0}", Units.text(20.0, "km/h"))
+            CITY -> tr("{0} a {1}", Units.number(20.0, "km/h"), Units.text(60.0, "km/h"))
+            ROAD -> tr("Acima de {0}", Units.number(60.0, "km/h"))
+            DECEL -> tr("Reduzindo")
+        }
 }
 
 data class RegimeStats(
@@ -293,7 +301,7 @@ object Checkup {
     }
 
     private fun moduleLines(m: ModuleReading): List<String> =
-        if (!m.verified) emptyList() else ModuleValues.all.mapNotNull { v -> m.value(v.id)?.let { "${v.label}: ${f(it, v.decimals)} ${v.unit}" } }
+        if (!m.verified) emptyList() else ModuleValues.all.mapNotNull { v -> m.value(v.id)?.let { "${v.label}: ${Units.text(it, v.unit, v.decimals)}" } }
 
     /** The driving situation in which the car recorded [code], when it kept one. */
     private fun frozen(code: String, frame: FreezeFrame?): String {
@@ -302,11 +310,11 @@ object Checkup {
         val stft = frame.values[ID_STFT]
         val ltft = frame.values[ID_LTFT]
         val parts = listOfNotNull(
-            v(PidCatalog.ID_COOLANT) { tr("água a {0} °C", f(it)) },
+            v(PidCatalog.ID_COOLANT) { tr("água a {0}", c(it)) },
             v(PidCatalog.ID_RPM) { "${f(it)} rpm" },
-            v(PidCatalog.ID_SPEED) { if (it < 1) tr("carro parado") else "${f(it)} km/h" },
+            v(PidCatalog.ID_SPEED) { if (it < 1) tr("carro parado") else Units.text(it, "km/h") },
             v(PidCatalog.ID_ENGINE_LOAD) { tr("carga de {0} %", f(it)) },
-            v(PidCatalog.ID_INTAKE_MAP) { tr("coletor em {0} kPa", f(it)) },
+            v(PidCatalog.ID_INTAKE_MAP) { tr("coletor em {0}", kpa(it)) },
             if (stft != null && ltft != null) tr("ajuste de combustível de {0} %", signed(stft + ltft)) else null,
         )
         return if (parts.isEmpty()) "" else tr(" Quando a falha apareceu: {0}.", parts.joinToString(", "))
@@ -338,15 +346,15 @@ object Checkup {
             val flow = listOf(tr("Nível do arrefecimento, só com o motor frio"), tr("Vazamentos, mangueiras e tampa do reservatório")) +
                 if (engine.setup == EngineSetup.TURBO) listOf(tr("Linhas de água e de óleo do turbo, e se ele tapa o ar do radiador")) else emptyList()
             val (where, checks) = when {
-                comparable && a!! - b!! >= 4 -> tr(" Esquenta mais parado (média {0} °C) do que andando ({1} °C).", f(a), f(b)) to
-                    flow + listOf(tr("Ventoinha elétrica: pelo manual, liga entre 103 e 106 °C. Veja relé e fusíveis"), tr("Embreagem viscosa da hélice"), tr("Radiador sujo por fora"))
-                comparable && b!! - a!! >= 4 -> tr(" Esquenta mais andando (média {0} °C) do que parado ({1} °C).", f(b), f(a)) to
+                comparable && a!! - b!! >= 4 -> tr(" Esquenta mais parado (média {0}) do que andando ({1}).", c(a), c(b)) to
+                    flow + listOf(tr("Ventoinha elétrica: pelo manual, liga entre {0} e {1}. Veja relé e fusíveis", Units.number(103.0, "°C"), c(106.0)), tr("Embreagem viscosa da hélice"), tr("Radiador sujo por fora"))
+                comparable && b!! - a!! >= 4 -> tr(" Esquenta mais andando (média {0}) do que parado ({1}).", c(b), c(a)) to
                     flow + listOf(tr("Válvula termostática"), tr("Radiador entupido por dentro"), tr("Bomba d'água"))
                 else -> "" to flow + listOf(tr("Ventoinha elétrica e embreagem da hélice"), tr("Válvula termostática"), tr("Radiador"), tr("Bomba d'água"))
             }
             findings += Finding(
                 if (max >= levels.coolantCriticalC) Severity.STOP else Severity.FIX_SOON,
-                tr("Motor esquentando demais"), tr("A água chegou a {0} °C.{1}", f(max), where), checks, direct = true,
+                tr("Motor esquentando demais"), tr("A água chegou a {0}.{1}", c(max), where), checks, direct = true,
             )
             return
         }
@@ -354,11 +362,11 @@ object Checkup {
         when {
             late.size >= MIN_SECONDS && late.maxOf { it.coolant!! } < THERMOSTAT_C -> findings += Finding(
                 Severity.WATCH, tr("Motor não chega à temperatura normal"),
-                tr("Com mais de {0} minutos ligado, a água não passou de {1} °C.", WARM_UP_LIMIT_S / 60, f(late.maxOf { it.coolant!! })),
-                listOf(tr("Válvula termostática presa aberta (abre perto de 90 °C)"), tr("Sensor de temperatura da água")),
+                tr("Com mais de {0} minutos ligado, a água não passou de {1}.", WARM_UP_LIMIT_S / 60, c(late.maxOf { it.coolant!! })),
+                listOf(tr("Válvula termostática presa aberta (abre perto de {0})", c(90.0)), tr("Sensor de temperatura da água")),
             )
             max < WARM_C -> unanswered += tr("Temperatura da água: a viagem foi curta demais para o motor esquentar.")
-            else -> fine += tr("Água até {0} °C", f(max))
+            else -> fine += tr("Água até {0}", c(max))
         }
     }
 
@@ -375,7 +383,7 @@ object Checkup {
         if (drops.size < 2) return
         findings += Finding(
             Severity.FIX_SOON, tr("Rotação caiu a zero com o carro andando"),
-            tr("O leitor continuou respondendo, com o carro a {0} km/h. Ou o motor apagou, ou o sinal do sensor sumiu.", f(TelemetryQueries.valueAt(speed, drops.first().tMs) ?: 0.0)),
+            tr("O leitor continuou respondendo, com o carro a {0}. Ou o motor apagou, ou o sinal do sensor sumiu.", Units.text(TelemetryQueries.valueAt(speed, drops.first().tMs) ?: 0.0, "km/h")),
             listOf(tr("Conector e fios do sensor de rotação, na capa do câmbio"), tr("Sensor de rotação (CKP): pode falhar só quente, sem gravar código")),
         )
     }
@@ -491,13 +499,13 @@ object Checkup {
         val usual = baseline?.regimes?.firstOrNull { it.regime == Regime.IDLE }?.mapKpa?.takeIf { engine.setup != EngineSetup.STOCK }
         if (map != null && map < IDLE_MAP_LOW_KPA) {
             findings += Finding(
-                Severity.WATCH, tr("Pressão do coletor baixa demais em marcha lenta"), tr("Ela marca {0} kPa. Um motor 4.0 saudável costuma ficar entre 30 e 44 kPa ao nível do mar.", f(map)),
+                Severity.WATCH, tr("Pressão do coletor baixa demais em marcha lenta"), tr("Ela marca {0}. Um motor 4.0 saudável costuma ficar entre {1} e {2} ao nível do mar.", kpa(map), Units.number(30.0, "kPa"), kpa(44.0)),
                 listOf(tr("Sensor MAP trocado por um de 2 bar sem recalibrar o módulo: ele marca cerca da metade"), tr("Sensor MAP e seu conector")),
             )
         }
         if (map != null && map > (usual?.plus(IDLE_MAP_RISE_KPA) ?: IDLE_MAP_HIGH_KPA)) {
             findings += Finding(
-                Severity.WATCH, tr("Vácuo baixo em marcha lenta"), tr("Pressão do coletor em {0} kPa. {1}", f(map), usual?.let { tr("Neste carro, com esta preparação, o normal é {0} kPa.", f(it)) } ?: tr("Um motor 4.0 saudável costuma ficar entre 30 e 44 kPa ao nível do mar.")),
+                Severity.WATCH, tr("Vácuo baixo em marcha lenta"), tr("Pressão do coletor em {0}. {1}", kpa(map), usual?.let { tr("Neste carro, com esta preparação, o normal é {0}.", kpa(it)) } ?: tr("Um motor 4.0 saudável costuma ficar entre {0} e {1} ao nível do mar.", Units.number(30.0, "kPa"), kpa(44.0))),
                 listOf(tr("Entrada falsa de ar"), tr("Sensor MAP e sua mangueira"), tr("Escapamento ou catalisador entupido"), tr("Compressão dos cilindros")),
             )
         }
@@ -557,8 +565,8 @@ object Checkup {
         val max = rows.mapNotNull { it.map }.maxOrNull()
         when {
             max == null -> unanswered += tr("Pressão do turbo: o carro não informou a pressão do coletor.")
-            !engine.boostSensor -> unanswered += tr("Pressão do turbo: o sensor original para perto de 1 bar e marcou no máximo {0} kPa. Use um relógio de pressão.", f(max))
-            max < BOOST_KPA -> unanswered += tr("Pressão do turbo: o sensor marcou no máximo {0} kPa, sem pressão positiva nesta viagem.", f(max))
+            !engine.boostSensor -> unanswered += tr("Pressão do turbo: o sensor original para perto de 1 bar e marcou no máximo {0}. Use um relógio de pressão.", kpa(max))
+            max < BOOST_KPA -> unanswered += tr("Pressão do turbo: o sensor marcou no máximo {0}, sem pressão positiva nesta viagem.", kpa(max))
             else -> {
                 val boost = max - ATMOSPHERE_KPA
                 val text = tr("Pico lido de {0} bar ({1} psi), contando do nível do mar. Picos rápidos podem escapar entre duas leituras.", f(boost / 100, 2), f(boost / 6.895))
@@ -575,12 +583,12 @@ object Checkup {
         val air = rows.filter { it.speed > 40 && it.iat != null }
         val hot = air.filter { it.iat!! >= INTAKE_HOT_C }
         when {
-            air.size < MIN_SECONDS -> unanswered += tr("Ar de admissão: faltou leitura com o carro acima de 40 km/h.")
+            air.size < MIN_SECONDS -> unanswered += tr("Ar de admissão: faltou leitura com o carro acima de {0}.", Units.text(40.0, "km/h"))
             hot.size >= MIN_SECONDS -> findings += Finding(
-                Severity.FIX_SOON, tr("Ar de admissão quente demais"), tr("Andando, ele chegou a {0} °C. Ar quente aumenta o risco de batida de pino.", f(hot.maxOf { it.iat!! })),
+                Severity.FIX_SOON, tr("Ar de admissão quente demais"), tr("Andando, ele chegou a {0}. Ar quente aumenta o risco de batida de pino.", c(hot.maxOf { it.iat!! })),
                 listOf(tr("Intercooler sujo, tapado ou sem ar"), tr("Mangueira solta ou furada entre o turbo e o motor"), tr("Proteção de calor do turbo e do escapamento"), tr("Pressão do turbo alta demais")),
             )
-            else -> fine += tr("Ar de admissão até {0} °C andando", f(air.maxOf { it.iat!! }))
+            else -> fine += tr("Ar de admissão até {0} andando", c(air.maxOf { it.iat!! }))
         }
         if (engine.control == EngineControl.FACTORY) {
             unanswered += tr("Mistura com o turbo empurrando: a sonda original só diz rico ou pobre. Para saber quanto, é preciso sonda de banda larga.")
@@ -594,7 +602,7 @@ object Checkup {
         val hotter = now.mapNotNull { n ->
             val b = before.firstOrNull { it.regime == n.regime } ?: return@mapNotNull null
             val rise = (n.warmCoolantC ?: return@mapNotNull null) - (b.coolantC ?: return@mapNotNull null)
-            if (n.seconds >= 60 && b.seconds >= 60 && rise >= HOTTER_C) tr("{0}, de {1} para {2} °C", n.regime.label.lowercase(), f(b.coolantC), f(n.warmCoolantC)) else null
+            if (n.seconds >= 60 && b.seconds >= 60 && rise >= HOTTER_C) tr("{0}, de {1} para {2}", n.regime.label.replaceFirstChar { it.lowercase() }, Units.number(b.coolantC, "°C"), c(n.warmCoolantC)) else null
         }
         if (hotter.isEmpty()) return
         findings += Finding(
@@ -606,7 +614,7 @@ object Checkup {
     private fun speedometer(rows: List<Row>, findings: MutableList<Finding>, fine: MutableList<String>, unanswered: MutableList<String>) {
         val both = rows.filter { it.gpsSpeed != null && it.gpsSpeed > 30 && it.speed > 10 && it.regime != Regime.DECEL }
         if (both.size < 60) {
-            unanswered += tr("Velocidade: precisa de GPS e de 1 minuto acima de 30 km/h.")
+            unanswered += tr("Velocidade: precisa de GPS e de 1 minuto acima de {0}.", Units.text(30.0, "km/h"))
             return
         }
         val ratio = both.sumOf { it.speed } / both.sumOf { it.gpsSpeed!! }
@@ -622,6 +630,10 @@ object Checkup {
     }
 
     private fun List<Row>.mean(value: (Row) -> Double?): Double? = mapNotNull(value).takeIf { it.isNotEmpty() }?.average()
+
+    private fun c(celsius: Double) = Units.text(celsius, "°C")
+
+    private fun kpa(v: Double) = Units.text(v, "kPa")
 
     private fun f(v: Double, decimals: Int = 0) = "%.${decimals}f".format(v)
 

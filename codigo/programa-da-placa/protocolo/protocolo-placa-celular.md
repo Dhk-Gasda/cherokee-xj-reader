@@ -60,9 +60,13 @@ A resposta tem o tipo do pedido somado a `0x80`, e o primeiro byte dos dados é 
 | `32` | OBD_CLOSE | nenhum | nenhum |
 | `50` | VIAGENS | número da primeira viagem desejada (4) | época (4), agora (4), número da última viagem (4) e, por viagem, até 20: número, época, início, fim, primeira página, quantidade de páginas (4 cada) |
 | `51` | VIAGEM_PAGINA | número da página (4) | a página inteira (256); `7` se ela não existe mais |
-| `60` a `6F` | Gravação | reservado | sempre `9` na versão 1 |
+| `70` | ATUALIZA_INICIO | tamanho do programa (4) | nenhum |
+| `71` | ATUALIZA_BLOCO | posição (4) e até 508 bytes | próximo byte esperado (4), também quando o resultado é `7` |
+| `72` | ATUALIZA_FIM | nenhum | nenhum; a placa reinicia 1 s depois |
+| `73` | ATUALIZA_CANCELA | nenhum | nenhum |
+| `60` a `6F` | Gravação no carro | reservado | sempre `9` na versão 1 |
 
-**Capacidades** (bits): 0 CCD, 1 SCI do motor, 2 SCI do câmbio, 3 OBD ISO 9141-2, 4 PCI, 5 tensão da bateria, 6 gravação, 7 viagens guardadas na placa (desde a 0.1.5). O bit 6 fica em zero enquanto a gravação não existir.
+**Capacidades** (bits): 0 CCD, 1 SCI do motor, 2 SCI do câmbio, 3 OBD ISO 9141-2, 4 PCI, 5 tensão da bateria, 6 gravação, 7 viagens guardadas na placa (desde a 0.1.5), 8 troca do programa da placa (desde a 0.1.7). O bit 6 fica em zero enquanto a gravação não existir.
 
 **SCI_REQUEST:** módulo (1: `1` motor, `2` câmbio), ligação (1: `0` configuração A, `1` configuração B), velocidade (1: `1` 7812,5; `2` 62500), opções (1: bit 0 espera o eco de cada byte antes do próximo), prazo total em ms (2), máximo de bytes (2), silêncio em ms que encerra a resposta (2), bytes a enviar. A resposta traz tudo o que chegou, inclusive o eco. Ligação, eco e prazos da XJ 98: **(confirmar)**.
 
@@ -102,7 +106,8 @@ A resposta tem o tipo do pedido somado a `0x80`, e o primeiro byte dos dados é 
 | `9` | Não permitido |
 | `10` | OBD não está aberto |
 | `11` | Resposta com soma errada |
-| `12` | Falha interna |
+| `12` | Falha interna. Na troca do programa: arquivo estragado ou de outra placa |
+| `13` | Motor ligado (desde a 0.1.7) |
 
 ## Regras de segurança
 
@@ -178,3 +183,15 @@ Com o motor ligado e ninguém conversando, a placa grava o que ouve na CCD. Os p
 
 - **Registro:** décimos desde o começo da página (1), ID (1) e os dados da mensagem CCD, sem a soma. O tamanho vem da tabela de IDs do programa.
 - Página com CRC errado é pulada: perde-se só ela.
+
+## Troca do programa da placa (0.1.7)
+
+Os pedidos `70` a `73` mudam só a memória da própria placa. Nada deles chega ao carro. Valem por Bluetooth e por USB.
+
+- **Autorização:** um toque no BOOT há menos de 2 minutos. Sem ele, o `70` recebe `9`. Cada toque vale para uma troca.
+- **Recusas do `70`:** `13` com a bateria a 13,2 V ou mais (motor ligado), `6` abaixo de 9 V, `5` com OBD aberto ou pedido em andamento, `7` se o tamanho não servir.
+- **Durante a troca:** a CCD é desligada, e outros pedidos, menos STATUS, recebem `5`. Sem dados por 30 s, a placa desiste e apaga o que recebeu.
+- **Blocos em ordem.** Um bloco repetido é aceito, porque a resposta anterior pode ter se perdido. Fora de ordem recebe `7` e a posição certa.
+- **Conferência:** o primeiro bloco precisa ser de um programa para ESP32-S3 chamado `leitor-xj`. No fim, a placa confere a soma SHA-256 do arquivo inteiro.
+- **Volta sozinha:** o programa anterior continua guardado. O novo só fica se alguém mandar HELLO em até 5 minutos; senão, ou se ele travar, a placa volta ao anterior.
+- A soma prova que o arquivo chegou inteiro, e não quem o fez. Quem protege é o pareamento com senha e o toque no BOOT.

@@ -22,6 +22,7 @@ enum Tipo : uint8_t {
   OBD_OPEN = 0x30, OBD_REQUEST = 0x31, OBD_CLOSE = 0x32,
   VIAGENS = 0x50, VIAGEM_PAGINA = 0x51,
   HEARTBEAT = 0x40, CCD_FRAME = 0x41, FAULT = 0x42,
+  ATUALIZA_INICIO = 0x70, ATUALIZA_BLOCO = 0x71, ATUALIZA_FIM = 0x72, ATUALIZA_CANCELA = 0x73,
   GRAVACAO_DE = 0x60, GRAVACAO_ATE = 0x6F,
 };
 
@@ -99,6 +100,7 @@ void Sessao::caiu(Elo elo) {
 void Sessao::trocaDono(Elo elo) {
   dono_ = elo;
   if (viagens_) viagens_->pausa(elo != Elo::Nenhum);
+  if (atualizacao_) atualizacao_->desiste();
   vez_++;
   desligaCcd();
   filtrando_ = false;
@@ -170,7 +172,8 @@ void Sessao::atende(Elo elo, const Quadro& q, uint32_t agoraMs) {
       trocaDono(elo);
     }
     uint8_t d[64] = {kVersao, kModelo};
-    poe32(d + 2, kCapacidades | (viagens_ ? kCapacidadeViagens : 0));
+    poe32(d + 2, kCapacidades | (viagens_ ? kCapacidadeViagens : 0) | (atualizacao_ ? kCapacidadeAtualizacao : 0));
+    if (atualizacao_) atualizacao_->aprova();
     size_t n = 6;
     for (const char* s : {id_.programa, id_.numero}) {
       size_t t = strnlen(s, 24);
@@ -181,6 +184,9 @@ void Sessao::atende(Elo elo, const Quadro& q, uint32_t agoraMs) {
     return responde(elo, q.tipo, q.seq, kCerto, d, n);
   }
   if (elo != dono_) return diz(kOcupada);
+
+  if (q.tipo >= ATUALIZA_INICIO && q.tipo <= ATUALIZA_CANCELA && atualizacao_) return atendeAtualizacao(elo, q, agoraMs);
+  if (atualizacao_ && atualizacao_->ativa() && q.tipo != STATUS) return diz(kOcupada);
 
   bool conhecido = (q.tipo >= GRAVACAO_DE && q.tipo <= GRAVACAO_ATE) || q.tipo == CCD_SEND || q.tipo == SCI_REQUEST ||
                    (q.tipo >= OBD_OPEN && q.tipo <= OBD_CLOSE);
@@ -296,6 +302,36 @@ void Sessao::respondeViagens(Elo elo, const Quadro& q) {
   responde(elo, q.tipo, q.seq, kCerto, d, n);
 }
 
+// Nada aqui chega ao carro: só a memória da própria placa muda.
+void Sessao::atendeAtualizacao(Elo elo, const Quadro& q, uint32_t agoraMs) {
+  auto diz = [&](uint8_t codigo) { responde(elo, q.tipo, q.seq, codigo); };
+  Atualizacao& a = *atualizacao_;
+  switch (q.tipo) {
+    case ATUALIZA_INICIO:
+      if (q.n != 4) return diz(kPedidoInvalido);
+      if (ocupada_ || obdAberto_ || (a.ativa() && a.completa())) return diz(kOcupada);
+      if (bateriaMv_ < kBateriaMinimaMv) return diz(kTensaoBaixa);
+      if (bateriaMv_ >= kMotorLigadoMv) return diz(kMotorLigado);
+      if (!a.autorizada()) return diz(kNaoPermitido);  // falta o toque no BOOT
+      desligaCcd();
+      return diz(a.comeca(le32(q.dados), agoraMs) ? kCerto : kPedidoInvalido);
+    case ATUALIZA_BLOCO: {
+      if (q.n < 5) return diz(kPedidoInvalido);
+      Atualizacao::Bloco b = a.bloco(le32(q.dados), q.dados + 4, q.n - 4u, agoraMs);
+      if (b == Atualizacao::Recusado) return diz(kFalhaInterna);
+      uint8_t d[4];
+      poe32(d, (uint32_t)a.recebido());
+      return responde(elo, q.tipo, q.seq, b == Atualizacao::Aceito ? kCerto : kPedidoInvalido, d, sizeof d);
+    }
+    case ATUALIZA_FIM:
+      if (q.n || !a.completa()) return diz(kPedidoInvalido);
+      return diz(a.termina(agoraMs) ? kCerto : kFalhaInterna);
+    default:
+      a.desiste();
+      return diz(kCerto);
+  }
+}
+
 void Sessao::terminou(const Resultado& r, uint32_t agoraMs) {
   const Trabalho& t = r.trabalho;
   ocupada_ = false;
@@ -352,6 +388,7 @@ void Sessao::blocoCcd(const uint8_t* b, size_t n, bool erroDeLinha, uint32_t ago
 void Sessao::tique(uint32_t agoraMs, uint16_t bateriaMv, bool ccdBaixa) {
   bateriaMv_ = bateriaMv;
   if (viagens_) viagens_->tique(bateriaMv);
+  if (atualizacao_) atualizacao_->tique(agoraMs);
 
   // O cabo ligado não diz se o programa do computador continua aberto. Sem ninguém do outro lado, a placa volta a gravar.
   if (dono_ == Elo::Usb && agoraMs - ultimoPedidoUsb_ >= kUsbSemPedidosMs) caiu(Elo::Usb);

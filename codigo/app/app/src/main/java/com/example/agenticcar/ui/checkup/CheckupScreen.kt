@@ -1,6 +1,7 @@
 package com.example.agenticcar.ui.checkup
 
 import com.example.agenticcar.text.Texts
+import com.example.agenticcar.text.Units
 import com.example.agenticcar.text.tr
 import android.content.Context
 import android.content.Intent
@@ -189,7 +190,7 @@ private fun TripChooser(trips: List<TripEntity>, selected: TripEntity, onSelect:
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             trips.forEach { trip ->
                 DropdownMenuItem(
-                    text = { Text("${trip.title()} · %.1f km".format(trip.distanceKm)) },
+                    text = { Text("${trip.title()} · ${Units.text(trip.distanceKm, "km", 1)}") },
                     onClick = {
                         onSelect(trip)
                         open = false
@@ -274,8 +275,8 @@ private fun RegimeCard(title: String, regimes: List<RegimeStats>) {
                 fun n(v: Double?, pattern: String) = v?.let { pattern.format(it) } ?: "—"
                 RegimeRow(
                     listOf(
-                        r.regime.label, "%d:%02d".format(r.seconds / 60, r.seconds % 60), n(r.rpm, "%.0f"), n(r.coolantC, "%.0f°"),
-                        n(r.volts, "%.1f"), n(r.trimPct, "%+.0f%%"), n(r.intakeAirC, "%.0f°"),
+                        r.regime.label, "%d:%02d".format(r.seconds / 60, r.seconds % 60), n(r.rpm, "%.0f"), n(r.coolantC?.let { Units.shown(it, "°C") }, "%.0f°"),
+                        n(r.volts, "%.1f"), n(r.trimPct, "%+.0f%%"), n(r.intakeAirC?.let { Units.shown(it, "°C") }, "%.0f°"),
                     ),
                     header = false,
                 )

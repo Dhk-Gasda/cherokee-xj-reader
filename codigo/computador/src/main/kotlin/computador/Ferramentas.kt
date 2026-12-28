@@ -181,8 +181,8 @@ class Ferramentas(private val servidor: Server, private val programa: Programa) 
             |board recorded alone. Trips recorded by the phone app, the maintenance diary and GPS stay on the phone: there is no get_diary or get_route here, whatever is said below. It is not possible to clear codes, move parts
             |or write to any module from here, and never tell the owner otherwise. If live data is missing, call get_board_status. To identify an unknown
             |message of the car's network, use get_raw_bus and compare it with what the owner says was done and when.
-        """.trimMargin() + "\n\n" + // A ponte é montada uma vez para os dois idiomas: quem escolhe o da resposta é a pergunta.
-            ObdMcpTools.instructions().replace(Regex("Answer in\\s+(Portuguese|English)"), "Answer in the language the owner writes in")
+        """.trimMargin() + "\n\n" + // A ponte é montada uma vez para todos os idiomas, unidades e países.
+            ObdMcpTools.instructions(anyOwner = true)
 
         /** As ferramentas só leem e não falam com o cliente; quem fala com ele é a ponte. */
         private val SEM_CLIENTE = Proxy.newProxyInstance(ClientConnection::class.java.classLoader, arrayOf(ClientConnection::class.java)) { _, m, _ ->

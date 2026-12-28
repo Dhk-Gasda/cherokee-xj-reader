@@ -2,7 +2,7 @@ package com.example.agenticcar.protocol.board
 
 /**
  * What the app may ask of the board. This list is complete on purpose: the protocol also has CCD_SEND (12)
- * and a range kept for programming (60 to 6F), and none of them exists in the app.
+ * and a range kept for programming the car (60 to 6F), and none of them exists in the app.
  */
 enum class BoardRequest(val type: Int) {
     HELLO(0x01),
@@ -16,6 +16,11 @@ enum class BoardRequest(val type: Int) {
     /** What the board recorded with no phone around. Both only read the board's own memory. */
     TRIP_LIST(0x50),
     TRIP_PAGE(0x51),
+    /** Replace the program of the board itself. Nothing of this reaches the car. */
+    UPDATE_START(0x70),
+    UPDATE_BLOCK(0x71),
+    UPDATE_END(0x72),
+    UPDATE_CANCEL(0x73),
 }
 
 object BoardNotice {
@@ -30,8 +35,12 @@ object BoardResult {
     const val CAR_SILENT = 1
     const val BUSY = 5
     const val LOW_VOLTAGE = 6
+    const val INVALID = 7
     const val UNSUPPORTED = 8
+    const val NOT_ALLOWED = 9
     const val OBD_NOT_OPEN = 10
+    const val INTERNAL = 12
+    const val ENGINE_ON = 13
 }
 
 enum class CcdState { OFF, SILENT, ALIVE, STUCK }
@@ -53,6 +62,7 @@ class BoardHello(val version: Int, val capabilities: Long, val firmware: String,
         const val OBD = 3
         const val BATTERY = 5
         const val TRIPS = 7
+        const val UPDATE = 8
         private val WRITE_SWITCH_SINCE = listOf(0, 1, 2)
 
         /** [data] is the whole answer, starting with the result; null when it is too short. */

@@ -6,7 +6,7 @@ Sou o Maycon, dono de uma XJ 1998 4.0 em Blumenau, SC. Fiz este projeto com a aj
 
 *[English version](README.md)*
 
-> **Atenção: nada aqui rodou ainda em um carro de verdade.** O app e o programa para Windows só foram abertos em um celular e em um computador. A leitura de dados só foi testada com uma Cherokee simulada. Não troque os ponteiros do painel pelo app.
+> **Atenção: nada aqui rodou ainda em um carro de verdade.** As versões anteriores do app (1.7.0) e do programa para Windows (0.2.0) já abriram em um celular e em um computador. As atuais só foram testadas em simulação. A leitura de dados só foi testada com uma Cherokee simulada. Não troque os ponteiros do painel pelo app.
 >
 > **A placa nunca foi montada nem testada.** Pode fabricar e testar, por sua conta e risco: ela tem circuitos de 12 V e 20 V que podem queimar o módulo do motor se algo estiver errado. [Leia antes de montar](placa-0.2/READ-BEFORE-BUILDING.md#leia-antes-de-montar-a-placa-02).
 
@@ -25,14 +25,14 @@ Sou o Maycon, dono de uma XJ 1998 4.0 em Blumenau, SC. Fiz este projeto com a aj
 
 | Parte | O que é | Versão | Situação |
 |---|---|---|---|
-| App Android | Mostra os dados, avisa se esquentar, lê falhas e guarda viagens | 1.7.0 | Pode testar com um leitor OBD2 comum |
+| App Android | Mostra os dados, avisa se esquentar, lê falhas e guarda viagens | 1.8.0 | Pode testar com um leitor OBD2 comum |
 | Placa | Leitor próprio, que ouve também a rede interna da Cherokee | 0.2 | Projeto experimental, nunca montado. **Procuramos quem monte**, [por conta e risco](placa-0.2/READ-BEFORE-BUILDING.md#leia-antes-de-montar-a-placa-02) |
-| Programa da placa | O que roda dentro da placa | 0.1.6 | Depende da placa |
-| Programa para Windows | Lê a placa pela USB e pode ser ligado ao Claude | 0.2.0 | Dá para conhecer com a placa simulada |
+| Programa da placa | O que roda dentro da placa | 0.1.7 | Depende da placa |
+| Programa para Windows | Lê a placa pela USB e pode ser ligado ao Claude | 0.3.0 | Dá para conhecer com a placa simulada |
 
 O app e a placa, com os programas atuais, **só leem**. Eles não apagam códigos e não gravam nada no carro.
 
-O app e o programa para Windows têm português e inglês. Nos dois idiomas, as medidas ficam em km, °C e R$.
+O app e o programa para Windows têm português e inglês. Os dois têm sistema métrico e imperial.
 
 ## Pastas
 

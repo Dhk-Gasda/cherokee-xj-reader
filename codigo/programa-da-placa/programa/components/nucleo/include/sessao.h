@@ -4,6 +4,7 @@
 #include <bitset>
 #include <utility>
 
+#include "atualizacao.h"
 #include "iso9141.h"
 #include "quadro.h"
 #include "sci.h"
@@ -70,9 +71,12 @@ class Sessao {
   static constexpr uint16_t kBateriaMinimaMv = 9000;
 
   static constexpr uint32_t kCapacidadeViagens = 1u << 7;
+  static constexpr uint32_t kCapacidadeAtualizacao = 1u << 8;
+  static constexpr uint16_t kMotorLigadoMv = 13200;
 
-  // `viagens` é opcional: sem ela, a placa só não grava.
-  Sessao(Vizinhos& v, Identidade id, Viagens* viagens = nullptr) : v_(v), id_(id), viagens_(viagens) {}
+  // `viagens` e `atualizacao` são opcionais: sem elas, a placa só não grava ou não troca de programa.
+  Sessao(Vizinhos& v, Identidade id, Viagens* viagens = nullptr, Atualizacao* atualizacao = nullptr)
+      : v_(v), id_(id), viagens_(viagens), atualizacao_(atualizacao) {}
 
   void recebe(Elo elo, const uint8_t* b, size_t n, uint32_t agoraMs);
   void caiu(Elo elo);
@@ -105,11 +109,13 @@ class Sessao {
   uint8_t estadoCcd(uint32_t agoraMs) const;
   void situacao(uint8_t* p, uint32_t agoraMs) const;
   void respondeViagens(Elo elo, const Quadro& q);
+  void atendeAtualizacao(Elo elo, const Quadro& q, uint32_t agoraMs);
   void enviaTrabalho(Trabalho& t, Elo elo, const Quadro& q);
 
   Vizinhos& v_;
   Identidade id_;
   Viagens* viagens_;
+  Atualizacao* atualizacao_;
   LeitorDeQuadros leitores_[2];
   uint32_t ultimoPedaco_[2] = {};
   uint32_t ultimoPedidoUsb_ = 0;

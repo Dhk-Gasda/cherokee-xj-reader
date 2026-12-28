@@ -2,6 +2,8 @@ package com.example.agenticcar.protocol.mcp
 
 import com.example.agenticcar.text.Language
 import com.example.agenticcar.text.Texts
+import com.example.agenticcar.text.UnitSystem
+import com.example.agenticcar.text.Units
 import com.example.agenticcar.text.tr
 import android.content.Context
 import com.example.agenticcar.data.recording.BoardTripImporter
@@ -177,7 +179,7 @@ class ObdMcpTools @Inject constructor(
         server.addTool(
             name = "get_diary",
             description = "Maintenance diary: odometer (last reading and estimate), each maintenance item with its interval and what " +
-                "is due, services done, fuelings, km/L measured at the pump, and the estimated cost in BRL of recent trips.",
+                "is due, services done, fuelings, km/L measured at the pump, and the estimated cost of recent trips, in the money of `currency`.",
         ) { _ -> tool { diary() } }
 
         return server
@@ -446,6 +448,7 @@ class ObdMcpTools @Inject constructor(
     private suspend fun diary(): JsonObject {
         val d = diary.state.first()
         return buildJsonObject {
+            put("currency", Units.currency)
             put("odometer_km_estimate", d.odometerKm?.let { round(it, 1.0) })
             put("odometer_last_reading_km", d.lastReading?.km)
             put("odometer_last_reading_at", d.lastReading?.t?.let(::iso))
@@ -470,7 +473,7 @@ class ObdMcpTools @Inject constructor(
                         put("km", s.km)
                         put("title", tr(s.title))
                         put("part", s.part)
-                        put("cost_brl", s.cost)
+                        put("cost", s.cost)
                         put("note", s.note)
                     }
                 }
@@ -481,7 +484,7 @@ class ObdMcpTools @Inject constructor(
                         put("at", iso(f.t))
                         put("km", f.km)
                         put("litres", f.litres)
-                        put("price_per_litre_brl", f.pricePerL)
+                        put("price_per_litre", f.pricePerL)
                         put("full_tank", f.fullTank)
                     }
                 }
@@ -505,7 +508,7 @@ class ObdMcpTools @Inject constructor(
                         put("engine", EngineState.decode(row.trip.engineState).label)
                         put("distance_km", round2(row.trip.distanceKm))
                         put("litres", row.cost?.litres?.let(::round2))
-                        put("cost_brl", row.cost?.cost?.let(::round2))
+                        put("cost", row.cost?.cost?.let(::round2))
                     }
                 }
             }
@@ -624,9 +627,29 @@ class ObdMcpTools @Inject constructor(
         }
 
     companion object {
-        /** Written for Claude, in English; only the language of its answers follows the app. */
-        fun instructions(): String =
-            INSTRUCTIONS.replace("LANGUAGE", if (Texts.language == Language.PORTUGUESE) "Portuguese" else "English")
+        /**
+         * Written for Claude, in English; only the language and the units of its answers follow the app.
+         * With [anyOwner] the text holds for every choice, for a program that hands it out before knowing them.
+         */
+        fun instructions(anyOwner: Boolean = false): String {
+            val brazil = Units.country == "BR" && !anyOwner
+            return INSTRUCTIONS
+                .replace("LANGUAGE", if (anyOwner) "the language the owner writes in" else if (Texts.language == Language.PORTUGUESE) "Portuguese" else "English")
+                .replace("COUNTRY", if (brazil) " in Brazil" else "")
+                .replace(
+                    "PETROL",
+                    if (brazil) "the local petrol has up to 32 % ethanol, which alone\nmay add 10-15 %."
+                    else "ethanol in the petrol alone also raises them: about\n3-4 % for E10, 10-15 % for Brazilian petrol, which has up to 32 %.",
+                )
+                .replace(
+                    "UNITS",
+                    when {
+                        anyOwner -> "The data here is metric, but the text of get_checkup comes in the units the\nowner chose: use those in your answers, converting what is not in them. Gallons are US gallons."
+                        Units.system == UnitSystem.IMPERIAL -> "The data here is metric, except the text of get_checkup, but the owner\nreads miles, °F, psi and US gallons: convert every figure in your answers."
+                        else -> "The owner reads metric units."
+                    },
+                )
+        }
 
         private val INSTRUCTIONS = """
             OBD-II telemetry recorded from the user's car through an ELM327 adapter on their phone.
@@ -644,11 +667,11 @@ class ObdMcpTools @Inject constructor(
             apply. get_diary has the consumption measured at the pump and the corrected cost of each trip. GPS altitude is
             accurate to ±5-15 m, so trust grades over hundreds of metres, not single points.
 
-            The car is a Jeep Cherokee XJ in Brazil; get_vehicle_info has its year, engine and changes as typed by the owner. Answer in
-            LANGUAGE, in plain words. Limits were gathered for the 1998 4.0, which talks ISO 9141-2, so expect only a few readings per second. A common OBD2 reader should not show oil pressure.
+            The car is a Jeep Cherokee XJCOUNTRY; get_vehicle_info has its year, engine and changes as typed by the owner.
+            Answer in LANGUAGE, in plain words. UNITS
+            Limits were gathered for the 1998 4.0, which talks ISO 9141-2, so expect only a few readings per second. A common OBD2 reader should not show oil pressure.
             Start a diagnosis with get_checkup, then look at the series yourself. Fuel trims (stft/ltft) beyond about ±10 %
-            above this car's own normal suggest a mixture problem; the local petrol has up to 32 % ethanol, which alone
-            may add 10-15 %. The electric fan starts at 103-106 °C, so up to 108 °C at idle can be normal; charging voltage should be about
+            above this car's own normal suggest a mixture problem; PETROL The electric fan starts at 103-106 °C, so up to 108 °C at idle can be normal; charging voltage should be about
             13.5-14.7 V with the engine running. Figures are from forums and an online copy of the service manual, not measured on this car. Say what the
             data shows and what it cannot show, name suspects from the simplest and cheapest on, and never present one as
             certain. Each trip says what the engine was like then (engine): never compare fuel trims across different

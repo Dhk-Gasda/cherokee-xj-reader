@@ -31,9 +31,8 @@
     <string name="obd_error">Erro: %1$s</string>
 
     <string name="gauge_rpm">rpm</string>
-    <string name="gauge_speed">km/h</string>
     <string name="value_unknown">—</string>
-    <string name="metric_coolant">Água %1$s °C</string>
+    <string name="metric_coolant">Água %1$s</string>
     <string name="metric_load">Carga %1$s %%</string>
     <string name="metric_voltage">%1$s V</string>
     <string name="trip_active">Viagem em gravação</string>
@@ -42,8 +41,8 @@
     <string name="alerts_title">Alarmes</string>
     <string name="alerts_help">Valores de partida, ainda sem conferir no carro nem no manual da 98. O ponteiro do painel do carro continua sendo a referência.</string>
     <string name="alerts_active_none">Os alarmes funcionam só com o leitor conectado.</string>
-    <string name="alerts_coolant_attention">Água: atenção (°C)</string>
-    <string name="alerts_coolant_critical">Água: parar (°C)</string>
+    <string name="alerts_coolant_attention">Água: atenção (%1$s)</string>
+    <string name="alerts_coolant_critical">Água: parar (%1$s)</string>
     <string name="alerts_charging_low">Carga baixa, motor ligado (V)</string>
     <string name="alerts_charging_high">Carga alta (V)</string>
     <string name="alerts_battery_low">Bateria fraca, motor desligado (V)</string>
@@ -56,11 +55,11 @@
     <string name="alert_silence">Silenciar 5 min</string>
     <string name="alert_silenced">Som silenciado</string>
 
-    <string name="alert_overheat_attention">Motor esquentando: %1$s °C</string>
+    <string name="alert_overheat_attention">Motor esquentando: %1$s</string>
     <string name="alert_overheat_attention_action">Alivie o acelerador e acompanhe o ponteiro. Se continuar subindo, pare.</string>
-    <string name="alert_overheat_critical">PARE: motor a %1$s °C</string>
+    <string name="alert_overheat_critical">PARE: motor a %1$s</string>
     <string name="alert_overheat_critical_action">Pare em lugar seguro e desligue o motor. Não abra o radiador nem o reservatório quente.</string>
-    <string name="alert_overheat_stale">Última leitura: motor a %1$s °C, e parei de receber</string>
+    <string name="alert_overheat_stale">Última leitura: motor a %1$s, e parei de receber</string>
     <string name="alert_overheat_stale_action">Olhe o ponteiro agora. Se estiver alto, pare em lugar seguro e desligue o motor. Silenciar encerra este aviso.</string>
     <string name="alert_voltage_lost">Sem leitura da tensão</string>
     <string name="alert_voltage_lost_action">O alarme de bateria e alternador não está funcionando. Olhe o painel do carro.</string>

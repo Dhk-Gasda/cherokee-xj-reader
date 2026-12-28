@@ -4,6 +4,7 @@
 Uso: roda_qemu.py caminho/qemu-system-xtensa ccd|diagnostico caminho/gerar_exemplos.py
 Usa o codificador de referência do protocolo, escrito à parte do programa da placa.
 """
+import hashlib
 import importlib.util
 import os
 import select
@@ -163,7 +164,7 @@ try:
     inicio = time.monotonic()
     while r is None and time.monotonic() - inicio < 20:
         r = pede(1, b"\x01", 1)
-    confere("HELLO", r is not None and r[:7] == bytes.fromhex("000101ab000000") and b"0.1.6\0XJ-" in r, r)
+    confere("HELLO", r is not None and r[:7] == bytes.fromhex("000101ab010000") and b"0.1.7\0XJ-" in r, r)
     if r is None:
         print(cru.decode(errors="replace"))
         sys.exit(1)
@@ -190,7 +191,7 @@ try:
     h = [a for a in avisos if a[1] == 0x40]
     passos = [struct.unpack_from("<I", b[3])[0] - struct.unpack_from("<I", a[3])[0] for a, b in zip(h, h[1:])]
     confere("HEARTBEAT a cada 1 s", len(h) in (5, 6) and all(990 <= p <= 1030 for p in passos), passos)
-    confere("bateria no HEARTBEAT", h and struct.unpack_from("<H", h[0][3], 4)[0] == 13820)
+    confere("bateria no HEARTBEAT", h and struct.unpack_from("<H", h[0][3], 4)[0] == 12600)
 
     if parte == "ccd":
         # Rede CCD
@@ -243,6 +244,56 @@ try:
         confere("SCI apagar recusado", pede(0x20, struct.pack("<BBBBHHH", 1, 0, 1, 1, 500, 64, 50) + b"\x17") == b"\x09")
         for tipo in (0x12, 0x60, 0x6F):
             confere("recusa %02X" % tipo, pede(tipo, b"\x01") == b"\x09")
+
+    if parte == "ccd":
+        # Troca do programa, com outro igual a este e de versão diferente.
+        original = open(os.path.join(build, "leitor-xj.bin"), "rb").read()
+
+        def outra_versao(img, versao):
+            img = bytearray(img)
+            img[48:80] = versao.ljust(32, b"\0")
+            pos, soma = 24, 0xEF
+            for _ in range(img[1]):
+                n = struct.unpack_from("<I", img, pos + 4)[0]
+                for x in img[pos + 8:pos + 8 + n]:
+                    soma ^= x
+                pos += 8 + n
+            pos += 15 - pos % 16
+            img[pos] = soma
+            return bytes(img[:pos + 1]) + hashlib.sha256(img[:pos + 1]).digest()
+
+        def troca(img):
+            r = pede(0x70, struct.pack("<I", len(img)), 5)
+            if r != b"\0":
+                return r
+            for p in range(0, len(img), 472):
+                r = pede(0x71, struct.pack("<I", p) + img[p:p + 472], 5)
+                if r != b"\0" + struct.pack("<I", min(p + 472, len(img))):
+                    return r
+            return pede(0x72, b"", 10)
+
+        def versao():
+            r = None
+            for _ in range(20):
+                r = r or pede(1, b"\x01", 1)
+            return r[7:].split(b"\0")[0] if r else None
+
+        nova = outra_versao(original, b"9.9.9")
+        ruim = bytearray(nova)
+        ruim[len(ruim) // 2] ^= 1
+        confere("programa estragado é recusado", troca(bytes(ruim)) == b"\x0c")
+        confere("e o atual continua", versao() == b"0.1.7")
+        t = time.monotonic()
+        confere("programa novo aceito", troca(nova) == b"\0")
+        print("        troca em %.0f s" % (time.monotonic() - t))
+        time.sleep(35)  # ninguém conversa: ele não prova que funciona
+        confere("sem ninguém conversar, volta o anterior", versao() == b"0.1.7")
+        confere("programa novo aceito de novo", troca(nova) == b"\0")
+        time.sleep(3)
+        confere("programa novo no ar", versao() == b"9.9.9")
+        time.sleep(25)
+        confere("e fica", versao() == b"9.9.9")
+        inicio = time.monotonic() - 25
 
     # Lixo e carga
     pc.sendall(os.urandom(3000).replace(b"\xaa", b"\x00") + b"\xaa\x55\x01\x01\x00\x00\xff\x01")

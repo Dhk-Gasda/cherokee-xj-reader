@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "cherokee-xj",
   "display_name": "Cherokee XJ",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Reads the Cherokee's trips, check-up, trouble codes and live data from the Cherokee XJ program. / Lê as viagens, o check-up, os códigos de falha e os dados ao vivo da Cherokee.",
   "long_description": "Needs the Cherokee XJ program open on this computer. It only reads: it does not clear codes, move parts or write to any module of the car.\n\nPrecisa do programa Cherokee XJ aberto neste computador. Só lê: não apaga códigos, não aciona peças e não grava em nenhum módulo do carro.",
   "author": { "name": "Projeto Cherokee XJ" },

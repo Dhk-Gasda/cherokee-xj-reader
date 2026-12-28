@@ -29,6 +29,10 @@ If you only want to read the vehicle, leave out **U6 (TPS1H200A)**. By the schem
 - Keep GRAVAR off anyway.
 - This board will not be able to program modules in the future, unless U6 is soldered later.
 
+## Which firmware to use
+
+Flash version **0.1.7** over USB from the start: the complete file is in `codigo/programa-da-placa/gravar`, and the steps are in the [firmware notes](../docs/en/technical/board-firmware.md). From then on, the app can update the board over Bluetooth.
+
 ## What we already know
 
 None of this was measured. It comes from calculation and simulation.
@@ -70,6 +74,10 @@ Se você só quer ler o carro, deixe de fora o **U6 (TPS1H200A)**. Pelo esquema,
 - Na bancada, com 12 V ligados e a GRAVAR desligada, meça os pontos VPP e VBB. **Os dois têm que dar zero** antes de a placa chegar perto de um carro.
 - Deixe a GRAVAR desligada do mesmo jeito.
 - Essa placa não poderá gravar módulos no futuro, a não ser que o U6 seja soldado depois.
+
+## Qual programa gravar
+
+Grave já a versão **0.1.7** pela USB: o arquivo completo está em `codigo/programa-da-placa/gravar`, e o passo a passo, no [LEIA-ME](../codigo/programa-da-placa/programa/LEIA-ME.md). Dali em diante, o app consegue atualizar a placa por Bluetooth.
 
 ## O que já sabemos
 

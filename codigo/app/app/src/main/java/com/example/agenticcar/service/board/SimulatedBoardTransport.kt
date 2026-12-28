@@ -30,6 +30,8 @@ class SimulatedBoardTransport(
     private val random: Random = Random.Default,
     /** Trips that the board recorded by itself before the phone came; null for a board that cannot. */
     private val trips: SimulatedTrips? = null,
+    /** What the board runs, for one that accepts a new program; it outlives the connection. */
+    private val program: SimulatedProgram? = null,
 ) : BoardTransport {
 
     // What can go wrong, switched by tests.
@@ -94,7 +96,7 @@ class SimulatedBoardTransport(
     private suspend fun answer(frame: BoardFrame) {
         received += frame.type to frame.data.toList()
         val answer: List<Int> = when (frame.type) {
-            0x01 -> listOf(BoardResult.OK, 1, 1, if (trips == null) 0x2B else 0xAB, 0, 0, 0) + text(firmware) + text("XJ-0001")
+            0x01 -> listOf(BoardResult.OK, 1, 1, if (trips == null) 0x2B else 0xAB, if (program == null) 0 else 1, 0, 0) + text(program?.version ?: firmware) + text("XJ-0001")
             0x10 -> { listening = frame.data.firstOrNull() == 1; listOf(BoardResult.OK) }
             0x11 -> { filter = frame.data.toSet(); listOf(BoardResult.OK) }
             0x20 -> module(frame.data)
@@ -113,9 +115,17 @@ class SimulatedBoardTransport(
                 trips?.answer(frame.type, frame.data) ?: listOf(4)
             }
             in 0x60..0x6F -> listOf(9)
+            in 0x70..0x73 -> {
+                delay(if (frame.type == 0x71) 20 else 2_000)
+                program?.answer(frame.type, frame.data) ?: listOf(4)
+            }
             else -> listOf(4)
         }
         send(frame.type or 0x80, frame.seq, answer)
+        if (frame.type == 0x72 && answer.first() == BoardResult.OK) {
+            delay(1_000)
+            close()
+        }
     }
 
     /** Same order of refusals as the board's program. */

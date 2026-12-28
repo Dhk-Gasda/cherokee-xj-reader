@@ -1,5 +1,6 @@
 package com.example.agenticcar.ui.vehicle
 
+import com.example.agenticcar.text.Units
 import com.example.agenticcar.text.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -122,7 +123,7 @@ fun ProfileForm(saved: VehicleProfile, onCancel: () -> Unit, onSave: (VehiclePro
             Checkbox(boostSensor, onCheckedChange = null)
             Text(tr("O módulo original já lê pressão de turbo (sensor MAP trocado e módulo recalibrado)"), style = MaterialTheme.typography.bodyMedium)
         }
-        Hint(tr("Sem isso, o app não enxerga a pressão do turbo. Com turbo, o alarme de água toca mais cedo: 108 e 112 °C, se você não tiver mudado os níveis."))
+        Hint(tr("Sem isso, o app não enxerga a pressão do turbo. Com turbo, o alarme de água toca mais cedo: {0} e {1}, se você não tiver mudado os níveis.", Units.number(108.0, "°C"), Units.text(112.0, "°C")))
     }
 
     Text(tr("Quem comanda o motor"), style = MaterialTheme.typography.titleSmall)
