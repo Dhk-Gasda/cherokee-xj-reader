@@ -20,6 +20,15 @@
 
 **Keep the GRAVAR (program) switch off at all times on the vehicle, and do not try to program any module.** There is no software for it, and today nobody can validate those circuits or their interlock.
 
+## Recommended: build it read-only, without U6
+
+If you only want to read the vehicle, leave out **U6 (TPS1H200A)**. By the schematic, it is the only part that feeds the 12.85 V and 20.6 V circuits, so without it those voltages should never exist on the board. CCD, OBD2 and SCI reading do not depend on it. This was checked on the schematic, not on a built board.
+
+- Ask the factory to leave out **the part and its solder paste**. Pins 7 and 8 are neighbors, and a solder bridge between them would power the circuit even without the part.
+- On the bench, with 12 V on and GRAVAR off, measure the VPP and VBB test points. **Both must read zero** before the board goes near a vehicle.
+- Keep GRAVAR off anyway.
+- This board will not be able to program modules in the future, unless U6 is soldered later.
+
 ## What we already know
 
 None of this was measured. It comes from calculation and simulation.
@@ -52,6 +61,15 @@ None of this was measured. It comes from calculation and simulation.
 5. **Conte o resultado**, bom ou ruim, com as medidas: [abra um relato](https://github.com/Dhk-Gasda/cherokee-xj-reader/issues/new/choose).
 
 **No carro, deixe a chave GRAVAR sempre desligada e não tente gravar nenhum módulo.** Não existe programa para isso, e hoje ninguém consegue validar esses circuitos nem a trava deles.
+
+## Recomendado: montar só para leitura, sem o U6
+
+Se você só quer ler o carro, deixe de fora o **U6 (TPS1H200A)**. Pelo esquema, ele é a única peça que alimenta os circuitos de 12,85 V e 20,6 V. Sem ele, essas tensões não devem existir na placa. A leitura da CCD, do OBD2 e da SCI não depende dele. Isso foi conferido no esquema, não em uma placa montada.
+
+- Peça à fábrica para deixar de fora **a peça e a pasta de solda dela**. Os pinos 7 e 8 são vizinhos, e um pingo de solda entre eles ligaria o circuito mesmo sem a peça.
+- Na bancada, com 12 V ligados e a GRAVAR desligada, meça os pontos VPP e VBB. **Os dois têm que dar zero** antes de a placa chegar perto de um carro.
+- Deixe a GRAVAR desligada do mesmo jeito.
+- Essa placa não poderá gravar módulos no futuro, a não ser que o U6 seja soldado depois.
 
 ## O que já sabemos
 
