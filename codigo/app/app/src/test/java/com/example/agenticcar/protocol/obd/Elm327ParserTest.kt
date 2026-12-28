@@ -91,6 +91,11 @@ class Elm327ParserTest {
 
     @Test fun voltage() = assertEquals(14.1f, Elm327Parser.parseVoltage("14.1V\r\r>")!!, 0.001f)
 
+    @Test fun voltage_ignoresWhatIsNotOne() {
+        assertEquals(12.6f, Elm327Parser.parseVoltage("12.6\r\r>")!!, 0.001f)
+        for (wrong in listOf("97.3V\r", "41057B\r", "41 05 7B\r", "NO DATA\r", "4.1.2V", "")) assertNull(wrong, Elm327Parser.parseVoltage(wrong))
+    }
+
     @Test fun voltageError() = assertNull(Elm327Parser.parseVoltage("?\r>"))
 
     @Test

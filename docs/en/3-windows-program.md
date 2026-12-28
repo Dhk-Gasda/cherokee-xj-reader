@@ -8,7 +8,7 @@ It reads the project board over USB. **It does not work with a common OBD2 adapt
 
 ## Explore without the board
 
-1. Extract all of `instalar/cherokee-xj-windows-0.3.0.zip` into a folder of yours.
+1. Extract all of `instalar/cherokee-xj-windows-0.3.1.zip` into a folder of yours.
 2. Open **Cherokee XJ.exe**. Nothing else needs to be installed.
 3. Windows may show a blue warning, because the program does not have a paid signature. If you downloaded it from the project's official page, click **More info** and then **Run anyway**. If in doubt, do not open it.
 4. Under **More options**, choose **Simulated reader board** and click **Connect to it**.
@@ -34,4 +34,4 @@ The full instructions are in the `README.txt` that comes with the program. In sh
 - **Run the laptop on battery, without the charger**, because the USB cable joins the vehicle's ground to the computer's.
 - The board talks to one device at a time.
 - Unplug the cable when you finish. While it is connected, the board does not sleep.
-- Trips are stored in the `CherokeeXJ` folder of your Windows user. Deleting that folder deletes them from that computer.
+- Trips are stored in the `CherokeeXJ` folder of your Windows user. Deleting that folder deletes them from that computer. If the trips file is found damaged, the program keeps it there under another name, tells you and starts a new one.

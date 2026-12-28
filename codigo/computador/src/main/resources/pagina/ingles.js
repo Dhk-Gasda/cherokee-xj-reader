@@ -27,6 +27,7 @@ const INGLES = {
   'Silenciar 5 min': 'Mute for 5 min',
   'Os números abaixo são inventados, para conhecer o programa sem o carro.': 'The numbers below are made up, so you can explore the program without the car.',
   'A chave GRAVAR da placa está ligada. Este programa só lê, então pode desligá-la.': 'The GRAVAR write switch on the board is on. This program only reads, so you can turn it off.',
+  'O arquivo de viagens estava estragado. Comecei um novo e guardei o antigo com o nome {0}, na pasta CherokeeXJ.': 'The trips file was damaged. A new one was started, and the old one was kept as {0} in the CherokeeXJ folder.',
   'Trazendo as viagens guardadas na placa…': 'Copying the trips stored on the board…',
   'O carro tem 1 código de falha. Veja a viagem de hoje na aba Viagens.': 'The car has 1 trouble code. See today\'s trip in the Trips tab.',
   'O carro tem {0} códigos de falha. Veja a viagem de hoje na aba Viagens.': 'The car has {0} trouble codes. See today\'s trip in the Trips tab.',

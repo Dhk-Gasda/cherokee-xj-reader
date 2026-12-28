@@ -59,6 +59,12 @@ class RevisaoAppTest {
 
     private fun distance(extraMs: Long) = drive(extraMs, 30).let { println("REV pedido de ${150 + extraMs} ms: ${it.distanceKm} km, ${it.fuelUsedL} L em 30 min"); it.distanceKm }
 
+    /** The provider remembers the folders of the previous test class. */
+    @org.junit.Before fun forgetFolders() {
+        val cache = androidx.core.content.FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }.get(null)
+        (cache as MutableMap<*, *>).clear()
+    }
+
     @Test fun d2_distancia_leitorLento300ms() = assertEquals(distance(0), distance(150), 1.0)
     @Test fun d3_distancia_leitorLento500ms() = assertEquals(distance(0), distance(350), 1.0)
 

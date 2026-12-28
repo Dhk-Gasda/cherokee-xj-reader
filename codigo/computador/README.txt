@@ -1,4 +1,4 @@
-CHEROKEE XJ ON THE COMPUTER, version 0.3.0
+CHEROKEE XJ ON THE COMPUTER, version 0.3.1
 
 Instruções em português: LEIA-ME.txt
 
@@ -53,6 +53,7 @@ WHERE THE DATA IS KEPT
 In the CherokeeXJ folder of your user (C:\Users\your name\CherokeeXJ). Deleting that folder deletes the trips on this computer.
 Trips recorded by the phone stay on the phone; the board's trips go to both. If something goes wrong, the registro.txt file
 in that folder helps to find out why.
+If the trips file is found damaged, the program keeps it in the same folder as viagens-com-defeito-(date).db, says so on the screen and starts another.
 
 Needs board program 0.1.6 or newer. It works with 0.1.5, but if you close the program with the cable connected, the board does not
 go back to recording alone.

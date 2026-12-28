@@ -1,4 +1,4 @@
-# App notes (version 1.8.0)
+# App notes (version 1.8.1)
 
 Android app for the 1998 Jeep Cherokee XJ 4.0, in `codigo/app`. It is an adapted version of [Agentic Car](https://github.com/Shreyamkmr/AgenticCar), by Shreyam (MIT license).
 
@@ -31,6 +31,7 @@ The app can also read the **project board** (`XJ-Leitor`) over Bluetooth LE. The
 - **Languages, since 1.7.0:** Portuguese and English, under "Idioma · Language" in the Car tab. Until you choose, it follows the phone: Portuguese if the phone is in Portuguese, English otherwise. The change applies at once to screens, notices, spreadsheets and what Claude reads. What you typed is not translated. To add a language: a table like `text/English.kt`, an entry in `Language` and a `values-xx` folder. The tests flag text without a translation.
 - **Units, since 1.8.0:** metric or imperial (miles, °F, psi and US gallons), under "Units" in the Car tab. Until you choose, they follow the phone's country. Everything is still recorded in metric: the choice only changes what is shown, including in spreadsheets and the check-up. The currency and the gasoline mixture used in the fuel estimate (12.8 in Brazil, 14.1 elsewhere) also follow the phone's country. Changing currency does not convert prices already entered. Oil pressure appears in psi in both systems.
 - **Updating the board from the phone, since 1.8.0 (board with firmware 0.1.7):** the app carries the board firmware and sends it over Bluetooth, with the engine off, after a tap on the BOOT button. If the new one does not work, the board goes back to the previous one by itself. It has only run in simulation.
+- **In 1.8.1:** a corrupted reply from the adapter no longer becomes an absurd battery voltage (such as 97 V) or a false overcharging warning in the check-up.
 - To see it without the board: in the Car tab, turn on "Test mode" and choose "Simulated reader board".
 
 ## Known limits

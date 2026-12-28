@@ -49,10 +49,10 @@ I'm Maycon, owner of a 1998 XJ 4.0 in Blumenau, Brazil. I made this project with
 
 | Part | What it is | Version | Status |
 |---|---|---|---|
-| Android app | Shows the data, warns about overheating, reads fault codes and saves trips | 1.8.0 | Can be tested with a common OBD2 adapter |
+| Android app | Shows the data, warns about overheating, reads fault codes and saves trips | 1.8.1 | Can be tested with a common OBD2 adapter |
 | Board | Our own reader, which also listens to the Cherokee's internal network | 0.2 | Experimental design, never built. **Builders wanted**, [at their own risk](placa-0.2/READ-BEFORE-BUILDING.md) |
 | Board firmware | What runs inside the board | 0.1.7 | Needs the board |
-| Windows program | Reads the board over USB and can be connected to Claude | 0.3.0 | Can be explored with the simulated board |
+| Windows program | Reads the board over USB and can be connected to Claude | 0.3.1 | Can be explored with the simulated board |
 
 The app and the board, with the current software, **only read**. They do not clear codes and do not write anything to the vehicle.
 
@@ -65,7 +65,7 @@ Folder names are in Portuguese.
 - `instalar` (install): the app and the Windows program, ready to use.
 - `docs/en` and `docs/pt`: plain-language guides in English and Portuguese. The `technical` subfolder is for those who want the details.
 - `placa-0.2` (board): schematic, KiCad project and board files.
-- `codigo` (code): the source code of the three programs.
+- `codigo` (code): the source code of the three programs, and the robots that look for bugs in them.
 - `referencias` (references): material from Chrysler Scanner, the open project used as a reference.
 
 ## Thanks

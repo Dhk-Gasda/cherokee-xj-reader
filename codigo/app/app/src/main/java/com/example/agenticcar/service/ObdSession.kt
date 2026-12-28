@@ -339,6 +339,7 @@ class ObdSession(
 
     private suspend fun pollVoltage() {
         val volts = query(ObdCommand.READ_VOLTAGE, ObdCommand.AT_TIMEOUT_MS)?.let(Elm327Parser::parseVoltage) ?: return
+        if (!spikes.accept(PidCatalog.ADAPTER_VOLTAGE_ID, volts.toDouble())) return
         deliver(wallMillis(), merger.fromObd(monotonicMillis(), listOf(Reading(PidCatalog.ADAPTER_VOLTAGE_ID, volts.toDouble()))))
     }
 

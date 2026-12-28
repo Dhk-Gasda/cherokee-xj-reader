@@ -89,6 +89,7 @@ As simulações usam modelos simplificados de transistor. Servem para conferir a
 12. **Limite e tempo de U6.** 0,51 A pela conta (R18 de 3,9 kΩ) e cerca de 30 ms até desligar (C24 de 100 nF). Conferir se a carga dos capacitores do elevador ao ligar não dispara a proteção. Depois de um disparo, só volta quando o `ARM` cai e sobe.
 13. **Pico do alternador.** O protetor é o que a Vishay indica para esse tipo de pico, mas a conta depende do alternador desta XJ. **Isso não foi testado nem simulado.**
 14. **Pulso na CCD ao ligar.** O 5 V sobe antes do 3,3 V, e por um instante a placa pode mandar um nível ativo. Medir com osciloscópio.
+15. **Tensão de gravação nos outros pinos SCI.** Na simulação, com 12 V ou 20 V em um pino SCI, R49, R52, R55 e R58 levantam a rede PU5 e levam até cerca de 12 V aos outros pinos SCI. Só ocorre com a GRAVAR ligada e um programa de gravação, que ainda não existe. Proposta para a 0.3, já simulada: zener de 5,6 V entre PU5 e GND. Quando o passo 9 for possível, medir também os pinos não escolhidos.
 
 ## Verificação automática já feita
 

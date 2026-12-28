@@ -34,6 +34,9 @@ class Programa(val pasta: File) {
         SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, e -> Log.e("Programa", "Erro em segundo plano", e) },
     )
     private val contexto = Context(pasta.apply { mkdirs() }).also { Idioma.inicia(it); Unidades.inicia(it) }
+
+    /** O nome dado ao arquivo de viagens antigo, se ele estava estragado nesta abertura. */
+    val viagensSeparadas: String? = TelemetryDatabase.separaEstragado(contexto)
     private val banco = TelemetryDatabase.build(contexto)
     val dao = banco.telemetryDao()
     val estado = TelemetryState()

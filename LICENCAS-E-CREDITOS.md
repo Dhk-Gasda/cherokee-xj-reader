@@ -26,6 +26,7 @@ Este projeto se apoia no trabalho de quem compartilhou o seu:
 |---|---|---|
 | `placa-0.2` | GPLv3 | Desenho novo, que usou como referência o esquema do Chrysler Scanner V2.40, de László Dániel |
 | `codigo/programa-da-placa` | GPLv3 | Código próprio. Os arquivos prontos incluem o ESP-IDF, da Espressif, de licença Apache 2.0 |
+| `codigo/robos-de-teste` | GPLv3 | Robôs próprios, que testam o programa da placa e o circuito |
 | `codigo/app` e o instalador do app | MIT | Versão modificada do [Agentic Car](https://github.com/Shreyamkmr/AgenticCar), de Shreyam. Manter `LICENSE` e `THIRD_PARTY_NOTICES.md`. O instalador também leva o programa da placa, em arquivo separado, sob GPLv3 |
 | `codigo/computador` e o programa para Windows | MIT | Usa a base do app. As bibliotecas e o Java têm licenças próprias, listadas em [FONTES.txt](codigo/computador/FONTES.txt). O código do Java está em [adoptium.net](https://adoptium.net/) |
 | `docs/pt/tecnico/roteiro-com-claude.md` e a versão em inglês | GPLv3 | Adaptado das instruções do [xj-scanner](https://github.com/MZULALI/xj-scanner), de Muhammad Zulali |

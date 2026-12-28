@@ -21,7 +21,9 @@ object Elm327Parser {
     private val FRAME = Regex("^([0-9A-F]):([0-9A-F]*)$")
     private val BYTE_COUNT = Regex("^[0-9A-F]{3}$")
     private val BUS_INIT_OK = Regex("""BUS INIT:\s*(\.\.\.)?\s*OK""", RegexOption.IGNORE_CASE)
-    private val VOLTAGE = Regex("""(\d{1,2}(?:\.\d{1,2})?)\s*V?""", RegexOption.IGNORE_CASE)
+    /** A whole line: a late answer to another request also starts with digits. */
+    private val VOLTAGE = Regex("""^(\d{1,2}\.\d{1,2})\s*V?$|^(\d{1,2})\s*V$""", setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE))
+    private const val MAX_VOLTS = 30f
 
     /**
      * Splits a response into one byte array per ECU message, joining multi-frame lines.
@@ -173,9 +175,9 @@ object Elm327Parser {
         return if (chars.length >= 17) chars.substring(chars.length - 17) else null
     }
 
-    /** `AT RV` reply, e.g. `12.6V` or `14.1`. */
+    /** `AT RV` reply, e.g. `12.6V` or `14.1`. Null for anything a 12 V car, even with a jump start, cannot have. */
     fun parseVoltage(response: String): Float? =
-        VOLTAGE.find(clean(response))?.groupValues?.get(1)?.toFloatOrNull()
+        VOLTAGE.find(clean(response))?.groupValues?.drop(1)?.firstNotNullOfOrNull { it.toFloatOrNull() }?.takeIf { it <= MAX_VOLTS }
 
     /** Normalises CR line endings, strips the `>` prompt and `SEARCHING...` noise. */
     fun clean(response: String): String =

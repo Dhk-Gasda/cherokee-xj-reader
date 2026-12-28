@@ -84,6 +84,7 @@ function mostraEstado(e) {
     i === 0 ? el('button', { onclick: () => manda('/api/silenciar'), disabled: e.silenciado }, e.silenciado ? t('Som silenciado') : t('Silenciar 5 min')) : null)));
 
   const avisos = [];
+  if (e.separadas) avisos.push(t('O arquivo de viagens estava estragado. Comecei um novo e guardei o antigo com o nome {0}, na pasta CherokeeXJ.', e.separadas));
   if (e.simulada) avisos.push(t('Os números abaixo são inventados, para conhecer o programa sem o carro.'));
   if (e.chave === 'gravar') avisos.push(t('A chave GRAVAR da placa está ligada. Este programa só lê, então pode desligá-la.'));
   if (e.trazendo) avisos.push(t('Trazendo as viagens guardadas na placa…'));

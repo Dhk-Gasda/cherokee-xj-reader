@@ -144,7 +144,7 @@ private fun GaugeTile(tile: Tile, data: TileData, mode: TileMode, label: String,
             Text(SignalStyle.format(tile.signalId, data.value), style = valueStyle(tileSize))
             Caption(listOf(unit, label).filter { it.isNotEmpty() }.distinctBy { it.lowercase() }.joinToString(" · "))
             if (mode == TileMode.ANALYSIS && data.max != null) {
-                Caption(tr("média · máx. {0}", SignalStyle.format(tile.signalId, data.max)))
+                Caption(tr("méd. · máx. {0}", SignalStyle.format(tile.signalId, data.max)))
             }
         }
     }

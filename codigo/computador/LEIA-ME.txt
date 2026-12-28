@@ -1,4 +1,4 @@
-CHEROKEE XJ NO COMPUTADOR, versão 0.3.0
+CHEROKEE XJ NO COMPUTADOR, versão 0.3.1
 
 English instructions: README.txt
 
@@ -51,5 +51,6 @@ ONDE FICAM OS DADOS
 
 Na pasta CherokeeXJ do seu usuário (C:\Users\seu nome\CherokeeXJ). Apagar essa pasta apaga as viagens deste computador.
 As viagens do celular ficam no celular; as da placa vão para os dois. Se algo der errado, o arquivo registro.txt dessa pasta ajuda a descobrir.
+Se o arquivo de viagens for encontrado estragado, o programa o guarda na mesma pasta como viagens-com-defeito-(data).db, avisa na tela e começa outro.
 
 Precisa do programa da placa 0.1.6 ou mais novo. Com a 0.1.5 funciona, mas ao fechar o programa com o cabo ligado a placa não volta a gravar sozinha.

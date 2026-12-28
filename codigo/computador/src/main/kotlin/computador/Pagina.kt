@@ -210,6 +210,7 @@ class Pagina(private val programa: Programa, private val aoEncerrar: () -> Unit,
             BoardMode.WRITING_ENABLED -> "gravar"
             else -> null
         })
+        put("separadas", programa.viagensSeparadas)
         put("trazendo", c.trazendo)
         put("trazidas", c.viagensTrazidas)
         val m = programa.estado.metrics.value

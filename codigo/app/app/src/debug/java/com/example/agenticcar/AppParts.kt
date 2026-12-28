@@ -5,6 +5,7 @@ import com.example.agenticcar.alerts.AlertSettings
 import com.example.agenticcar.data.TelemetryState
 import com.example.agenticcar.data.VehicleSettings
 import com.example.agenticcar.data.db.TelemetryDao
+import com.example.agenticcar.data.recording.BoardTripImporter
 import com.example.agenticcar.data.recording.TelemetryRecorder
 import com.example.agenticcar.diary.CarExporter
 import com.example.agenticcar.diary.DiaryRepository
@@ -26,4 +27,5 @@ interface AppParts {
     fun vehicle(): VehicleSettings
     fun alertSettings(): AlertSettings
     fun exporter(): CarExporter
+    fun importer(): BoardTripImporter
 }

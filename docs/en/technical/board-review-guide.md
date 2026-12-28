@@ -89,6 +89,7 @@ The simulations use simplified transistor models. They check logic and threshold
 12. **Limit and timing of U6.** 0.51 A by calculation (R18 of 3.9 kΩ) and about 30 ms until shutdown (C24 of 100 nF). Check that charging the boost converter's capacitors at power-up does not trip the protection. After a trip, it only returns when `ARM` falls and rises.
 13. **Alternator surge.** The protector is the one Vishay recommends for this type of surge, but the calculation depends on this XJ's alternator. **This was neither tested nor simulated.**
 14. **Pulse on the CCD at power-up.** The 5 V rises before the 3.3 V, and for an instant the board may send an active level. Measure with an oscilloscope.
+15. **Programming voltage on the other SCI pins.** In simulation, with 12 V or 20 V on one SCI pin, R49, R52, R55 and R58 raise the PU5 net and carry up to about 12 V to the other SCI pins. It needs GRAVAR on and programming software, which does not exist yet. Proposal for 0.3, already simulated: a 5.6 V zener between PU5 and GND. When step 9 becomes possible, also measure the pins that were not chosen.
 
 ## Automatic checks already done
 

@@ -50,6 +50,7 @@ não geram alarme.
   na estimativa de consumo (12,8 no Brasil, 14,1 nos outros países) também seguem o país do celular. A troca de moeda não converte preços já anotados. A pressão do óleo aparece em psi nos dois sistemas.
 - **Atualizar a placa pelo celular, a partir da 1.8.0 (placa com programa 0.1.7):** o app traz o programa da placa e o envia por Bluetooth, com o motor
   desligado, depois de um toque no botão BOOT. Se o novo não funcionar, a placa volta sozinha ao anterior. Só rodou em simulação.
+- **Na 1.8.1:** uma resposta estragada do leitor não vira mais tensão de bateria absurda (como 97 V) nem aviso falso de carga alta no check-up.
 - Para ver sem a placa: na aba Carro, ligue "Modo de teste" e escolha "Placa própria simulada".
 
 ## Limites conhecidos

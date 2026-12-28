@@ -16,7 +16,7 @@ O app tem português e inglês e segue o idioma do celular. Para trocar, use **I
 
 ## 1. Conheça sem o carro
 
-1. No celular, abra `instalar/cherokee-xj-1.8.0.apk`. O Android vai pedir permissão para instalar um app de fora da loja.
+1. No celular, abra `instalar/cherokee-xj-1.8.1.apk`. O Android vai pedir permissão para instalar um app de fora da loja.
 2. Na aba **Carro**, ligue **Modo de teste**, perto do fim da tela.
 3. Na lista de leitores, escolha **Cherokee simulada** e toque em **Conectar**.
 4. Passeie pelas abas. Os números são inventados.

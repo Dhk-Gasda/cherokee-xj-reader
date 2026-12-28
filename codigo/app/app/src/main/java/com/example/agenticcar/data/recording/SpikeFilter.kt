@@ -63,6 +63,8 @@ class SpikeFilter(private val rules: Map<Int, Rule>) {
             // -40 °C is what an open sensor wire reads as; it must not pass for a cold engine.
             PidCatalog.ID_COOLANT to Rule(maxStep = 15.0, range = -39.0..150.0),
             PidCatalog.ID_INTAKE_AIR_TEMP to Rule(maxStep = 15.0),
+            // One wrong digit must not pass for a broken alternator. Cranking loses one sample.
+            PidCatalog.ADAPTER_VOLTAGE_ID to Rule(maxStep = 4.0, range = 0.0..30.0),
         )
 
         /**

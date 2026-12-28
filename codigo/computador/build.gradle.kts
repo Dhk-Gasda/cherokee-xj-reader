@@ -4,7 +4,7 @@ plugins {
     application
 }
 
-version = "0.3.0"
+version = "0.3.1"
 
 // Quase toda a lógica é a do app Android: os arquivos vêm de lá a cada compilação.
 val codigoDoApp = file("../app/app/src/main/java")

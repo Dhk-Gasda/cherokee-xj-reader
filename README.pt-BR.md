@@ -49,10 +49,10 @@ Sou o Maycon, dono de uma XJ 1998 4.0 em Blumenau, SC. Fiz este projeto com a aj
 
 | Parte | O que é | Versão | Situação |
 |---|---|---|---|
-| App Android | Mostra os dados, avisa se esquentar, lê falhas e guarda viagens | 1.8.0 | Pode testar com um leitor OBD2 comum |
+| App Android | Mostra os dados, avisa se esquentar, lê falhas e guarda viagens | 1.8.1 | Pode testar com um leitor OBD2 comum |
 | Placa | Leitor próprio, que ouve também a rede interna da Cherokee | 0.2 | Projeto experimental, nunca montado. **Procuramos quem monte**, [por conta e risco](placa-0.2/READ-BEFORE-BUILDING.md#leia-antes-de-montar-a-placa-02) |
 | Programa da placa | O que roda dentro da placa | 0.1.7 | Depende da placa |
-| Programa para Windows | Lê a placa pela USB e pode ser ligado ao Claude | 0.3.0 | Dá para conhecer com a placa simulada |
+| Programa para Windows | Lê a placa pela USB e pode ser ligado ao Claude | 0.3.1 | Dá para conhecer com a placa simulada |
 
 O app e a placa, com os programas atuais, **só leem**. Eles não apagam códigos e não gravam nada no carro.
 
@@ -63,7 +63,7 @@ O app e o programa para Windows têm português e inglês. Os dois têm sistema 
 - `instalar`: o app e o programa para Windows prontos para usar.
 - `docs/pt` e `docs/en`: explicações em linguagem simples, em português e em inglês. As subpastas `tecnico` e `technical` são para quem quer os detalhes.
 - `placa-0.2`: esquema, projeto do KiCad e arquivos da placa.
-- `codigo`: o código dos três programas.
+- `codigo`: o código dos três programas e os robôs que procuram erros neles.
 - `referencias`: o material do Chrysler Scanner, projeto aberto que serviu de base.
 
 ## Agradecimentos
