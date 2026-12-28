@@ -21,6 +21,25 @@ Sou o Maycon, dono de uma XJ 1998 4.0 em Blumenau, SC. Fiz este projeto com a aj
 | Programador | [Como ajudar](docs/pt/5-como-ajudar.md) |
 | Alguém com a XJ dando defeito | [Falhas comuns da XJ](docs/pt/falhas-e-obd.md) |
 
+## Como é
+
+<!--APP-->
+### Programa para Windows
+
+![Programa para Windows mostrando rotação, velocidade, temperatura e bateria](docs/imagens/programa-windows-simulado.png)
+
+*Tela real do programa, ligado na placa simulada. Os números são inventados.*
+
+### Placa
+
+![Desenho 3D da placa 0.2 com as peças](placa-0.2/placa-3d.png)
+
+*Isto é um desenho 3D feito no KiCad, não uma foto. A placa nunca foi montada. Os dois espaços vazios, D1 e F1, são de peças sem modelo 3D. O formato do conector USB é aproximado.*
+
+## Como tudo se liga
+
+![Desenho: o carro se liga ao app por um leitor comum, ou ao app e ao programa para Windows pela nossa placa](docs/imagens/como-se-liga.png)
+
 ## As quatro partes
 
 | Parte | O que é | Versão | Situação |

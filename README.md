@@ -21,6 +21,25 @@ I'm Maycon, owner of a 1998 XJ 4.0 in Blumenau, Brazil. I made this project with
 | A programmer | [How to help](docs/en/5-how-to-help.md) |
 | Someone whose XJ is acting up | [Common XJ faults](docs/en/faults-and-obd.md) |
 
+## What it looks like
+
+<!--APP-->
+### Windows program
+
+![Windows program showing engine speed, speed, coolant temperature and battery](docs/imagens/windows-program-simulated.png)
+
+*Real screen of the program, connected to the simulated board. The numbers are made up.*
+
+### Board
+
+![Computer drawing of board 0.2 with its parts](placa-0.2/placa-3d.png)
+
+*This is a 3D drawing made in KiCad, not a photo. The board has never been built. The two bare spots, D1 and F1, take parts that have no 3D model. The shape of the USB connector is approximate.*
+
+## How it connects
+
+![Diagram: the vehicle connects to the app through a common adapter, or to the app and the Windows program through our board](docs/imagens/how-it-connects.png)
+
 ## The four parts
 
 | Part | What it is | Version | Status |

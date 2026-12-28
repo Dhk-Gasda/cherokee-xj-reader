@@ -2,7 +2,9 @@
 
 **It is an experimental design that nobody has built yet. You are welcome to build it and test it, at your own risk.** [Read this first](../../placa-0.2/READ-BEFORE-BUILDING.md): it has not been reviewed by an engineer, and a fault can damage the vehicle. A smaller version, 0.3, is planned.
 
-![Drawing of board 0.2](../../placa-0.2/imagem-da-placa.png)
+![Computer drawing of board 0.2 with its parts](../../placa-0.2/placa-3d.png)
+
+*3D drawing made in KiCad, not a photo. D1 and F1 appear empty because those parts have no 3D model. The shape of the USB connector is approximate. There is also a [flat drawing of the board](../../placa-0.2/imagem-da-placa.png).*
 
 ## Why our own board
 

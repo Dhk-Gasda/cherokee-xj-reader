@@ -2,7 +2,9 @@
 
 **É um projeto experimental que ninguém montou ainda. Pode fabricar e testar, por sua conta e risco.** [Leia isto antes](../../placa-0.2/READ-BEFORE-BUILDING.md#leia-antes-de-montar-a-placa-02): ela não passou por revisão de um técnico, e um defeito pode danificar o carro. Uma versão menor, a 0.3, está planejada.
 
-![Desenho da placa 0.2](../../placa-0.2/imagem-da-placa.png)
+![Desenho 3D da placa 0.2 com as peças](../../placa-0.2/placa-3d.png)
+
+*Desenho 3D feito no KiCad, não é foto. D1 e F1 aparecem vazios porque essas peças não têm modelo 3D. O formato do conector USB é aproximado. Há também um [desenho plano da placa](../../placa-0.2/imagem-da-placa.png).*
 
 ## Por que uma placa própria
 
