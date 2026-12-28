@@ -21,6 +21,8 @@ I'm Maycon, owner of a 1998 XJ 4.0 in Blumenau, Brazil. I made this project with
 | A programmer | [How to help](docs/en/5-how-to-help.md) |
 | Someone whose XJ is acting up | [Common XJ faults](docs/en/faults-and-obd.md) |
 
+**Tested it? [Tell us how it went](https://github.com/Dhk-Gasda/cherokee-xj-reader/issues/new/choose)**, even if it did not work.
+
 ## What it looks like
 
 ### App

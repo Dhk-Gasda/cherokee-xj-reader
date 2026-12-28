@@ -59,6 +59,8 @@ Anote o que aconteceu, mesmo sem resolver. Leitor que não funciona também é r
 
 ## O que contar
 
+Mande pelo [formulário de relato](https://github.com/Dhk-Gasda/cherokee-xj-reader/issues/new/choose). Ele pede uma conta gratuita do GitHub, e o que você mandar fica público. Se veio de um grupo ou fórum, pode responder por lá também.
+
 Copie e preencha:
 
 ```

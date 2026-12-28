@@ -47,7 +47,7 @@ This project stands on the work of people who shared theirs:
 | [CCDBusTransceiver](https://github.com/laszlodaniel/CCDBusTransceiver) and [CCDLibrary](https://github.com/laszlodaniel/CCDLibrary) | GPLv3 | Voltages and operation of the CCD network |
 | [tj-cluster](https://github.com/sgmiller/tj-cluster) | MIT | Message comparison |
 | [sigrok-ccd-pd](https://github.com/majekw/sigrok-ccd-pd) | GPLv2 | Reading CCD with a logic analyzer |
-| [CAN-CCD_bus](https://github.com/Alexia/CAN-CCD_bus) | Not checked: the repository did not open | Message comparison |
+| [CAN-CCD_bus](https://github.com/xerootg/CAN-CCD_bus) | None found in the repository | Message comparison |
 | [Bord](https://github.com/smiromania/obd) and [obd2-mcp](https://github.com/shoka-jp/obd2-mcp) | MIT | Alternatives that use a common adapter |
 | [Stream Lab - Tech video](https://www.youtube.com/watch?v=PIX5y6LZQ6w) | Author's rights | Inspiration for the project. No image or excerpt was copied |
 | Service manual and ISO 9141-2 standard | Owners' rights | Cited only. Do not include them in copies of this package |

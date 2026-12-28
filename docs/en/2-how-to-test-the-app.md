@@ -59,6 +59,8 @@ Write down what happened, even if you did not solve it. An adapter that does not
 
 ## What to report
 
+Send it through the [report form](https://github.com/Dhk-Gasda/cherokee-xj-reader/issues/new/choose). It needs a free GitHub account, and what you send is public. If you came from a group or forum, you can also answer there.
+
 Copy and fill in:
 
 ```

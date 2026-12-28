@@ -21,6 +21,8 @@ Sou o Maycon, dono de uma XJ 1998 4.0 em Blumenau, SC. Fiz este projeto com a aj
 | Programador | [Como ajudar](docs/pt/5-como-ajudar.md) |
 | Alguém com a XJ dando defeito | [Falhas comuns da XJ](docs/pt/falhas-e-obd.md) |
 
+**Testou? [Conte como foi](https://github.com/Dhk-Gasda/cherokee-xj-reader/issues/new/choose)**, mesmo que não tenha funcionado.
+
 ## Como é
 
 ### App

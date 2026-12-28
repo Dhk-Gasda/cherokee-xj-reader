@@ -11,6 +11,8 @@ You do not need to know how to program. Reports in English or Portuguese are wel
 | Experience with electronics | Reviewing [the board](4-the-board.md), or building and bench testing one, [at your own risk](../../placa-0.2/READ-BEFORE-BUILDING.md) |
 | Experience with programming | Looking at the code, below |
 
+Send reports, questions and corrections [here](https://github.com/Dhk-Gasda/cherokee-xj-reader/issues/new/choose). It needs a free GitHub account.
+
 ## What we most need to know
 
 1. Which data the XJ delivers over OBD2, for each year.

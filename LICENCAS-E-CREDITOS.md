@@ -47,7 +47,7 @@ Este projeto se apoia no trabalho de quem compartilhou o seu:
 | [CCDBusTransceiver](https://github.com/laszlodaniel/CCDBusTransceiver) e [CCDLibrary](https://github.com/laszlodaniel/CCDLibrary) | GPLv3 | Tensões e funcionamento da rede CCD |
 | [tj-cluster](https://github.com/sgmiller/tj-cluster) | MIT | Comparação das mensagens |
 | [sigrok-ccd-pd](https://github.com/majekw/sigrok-ccd-pd) | GPLv2 | Leitura da CCD em analisador lógico |
-| [CAN-CCD_bus](https://github.com/Alexia/CAN-CCD_bus) | Não conferida: o repositório não abriu | Comparação das mensagens |
+| [CAN-CCD_bus](https://github.com/xerootg/CAN-CCD_bus) | Nenhuma encontrada no repositório | Comparação das mensagens |
 | [Bord](https://github.com/smiromania/obd) e [obd2-mcp](https://github.com/shoka-jp/obd2-mcp) | MIT | Alternativas com leitor comum |
 | [Vídeo do Stream Lab - Tech](https://www.youtube.com/watch?v=PIX5y6LZQ6w) | Direitos do autor | Inspiração do projeto. Nenhuma imagem ou trecho foi copiado |
 | Manual de serviço e norma ISO 9141-2 | Direitos dos titulares | Só citados. Não os inclua em cópias deste pacote |

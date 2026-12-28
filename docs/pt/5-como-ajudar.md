@@ -11,6 +11,8 @@ Não precisa saber programar.
 | Experiência com eletrônica | Revisar [a placa](4-a-placa.md), ou montar uma e testar na bancada, [por sua conta e risco](../../placa-0.2/READ-BEFORE-BUILDING.md#leia-antes-de-montar-a-placa-02) |
 | Experiência com programação | Ver o código, abaixo |
 
+Mande relatos, perguntas e correções [por aqui](https://github.com/Dhk-Gasda/cherokee-xj-reader/issues/new/choose). Precisa de uma conta gratuita do GitHub.
+
 ## O que mais falta saber
 
 1. Quais dados a XJ entrega pelo OBD2, em cada ano.
