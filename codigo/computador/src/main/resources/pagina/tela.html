@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cherokee XJ</title>
+<link rel="icon" href="/icone.svg">
+<link rel="stylesheet" href="/tela.css">
+</head>
+<body>
+<header>
+  <div class="marca"><img src="/icone.svg" alt=""><h1>Cherokee XJ</h1></div>
+  <nav role="tablist">
+    <button role="tab" data-aba="agora" aria-selected="true">Agora</button>
+    <button role="tab" data-aba="viagens" aria-selected="false">Viagens</button>
+    <button role="tab" data-aba="claude" aria-selected="false">Claude</button>
+  </nav>
+  <div class="ligacao">
+    <select id="idioma"></select>
+    <span id="situacao" role="status"></span>
+    <button id="ligar"></button>
+  </div>
+</header>
+
+<div id="alertas" aria-live="assertive"></div>
+
+<main>
+  <section id="agora">
+    <p id="aviso" class="aviso" hidden></p>
+    <div id="vazio" class="vazio"></div>
+    <div id="principais" class="principais"></div>
+    <div id="outros" class="outros"></div>
+    <details class="mais">
+      <summary>Mais opções</summary>
+      <div class="opcoes">
+        <label>Usar outra porta ou simulação <select id="onde"></select></label>
+        <button id="usar">Conectar nela</button>
+        <a id="rede" class="botao" href="/api/rede.csv" hidden>Salvar registro da rede do carro</a>
+        <button id="encerrar">Encerrar o programa</button>
+      </div>
+      <p class="pequeno">O registro da rede guarda as mensagens do carro como a placa ouviu. Serve para descobrir o que cada uma significa.</p>
+      <p class="pequeno" id="versao"></p>
+    </details>
+  </section>
+
+  <section id="viagens" hidden>
+    <div class="colunas">
+      <div id="lista" class="lista"></div>
+      <div id="detalhe" class="detalhe"></div>
+    </div>
+  </section>
+
+  <section id="claude" class="texto" hidden></section>
+</main>
+<script src="/ingles.js"></script>
+<script src="/tela.js"></script>
+</body>
+</html>

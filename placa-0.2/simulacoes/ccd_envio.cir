@@ -1,0 +1,24 @@
+* Envio CCD com o diodo em serie (0.2): nivel no barramento com 60 ohm
+.model NM NMOS(LEVEL=1 VTO=0.9 KP=0.5 LAMBDA=0.01 CGSO=1e-6 CGDO=5e-7 IS=1e-14)
+.model PM PMOS(LEVEL=1 VTO=-2.0 KP=1.0 LAMBDA=0.01 CGSO=1e-6 CGDO=5e-7 IS=1e-14)
+.model PL PMOS(LEVEL=1 VTO=-0.9 KP=10 LAMBDA=0.01 IS=1e-14)
+.model DR D(IS=1e-9 RS=0.05 N=1.7)
+.model DS D(IS=1e-6 RS=0.05 N=1.05)
+.model SW SW(VT=0.5 VH=0.01 RON=20 ROFF=1G)
+V5 v5 0 5
+Vx tx 0 PULSE(0 5 10u 50n 50n 128u 256u)
+Mp dp gp v5 v5 PL W=1 L=1
+Bgp gp 0 V=5-V(tx)
+Mn dm tx 0 0 NM W=1 L=1
+Dk dp dk DR
+R31 dk p 360
+R32 dm m 360
+Rt p m 60
+Ra v5 m 13k
+Rb p 0 13k
+C1 p 0 2n
+C2 m 0 2n
+.tran 0.1u 300u
+.measure tran repouso FIND par('V(p)-V(m)') AT=5u
+.measure tran ativo FIND par('V(p)-V(m)') AT=100u
+.end

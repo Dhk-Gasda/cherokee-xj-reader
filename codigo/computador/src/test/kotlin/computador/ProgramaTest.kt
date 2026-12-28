@@ -1,0 +1,251 @@
+package computador
+
+import android.content.Context
+import com.example.agenticcar.data.ObdConnectionState
+import com.example.agenticcar.protocol.board.BoardCodec
+import com.example.agenticcar.protocol.board.BoardNotice
+import com.example.agenticcar.service.SimScenario
+import com.example.agenticcar.service.board.BoardTransport
+import com.example.agenticcar.service.board.SimulatedBoardTransport
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import com.example.agenticcar.text.Language
+import com.example.agenticcar.text.Texts
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+import java.net.Socket
+import java.util.Locale
+
+/** O programa inteiro, com a placa simulada no lugar da USB. */
+class ProgramaTest {
+    @get:Rule val pasta = TemporaryFolder()
+
+    private val programa by lazy { Locale.setDefault(Locale.of("pt", "BR")); Programa(pasta.root) }
+    private var encerrou = 0
+    private val pagina by lazy { Pagina(programa, { encerrou++ }, {}).apply { inicia() } }
+
+    @After fun fecha() {
+        Texts.language = Language.PORTUGUESE
+        pagina.para()
+        programa.encerra()
+    }
+
+    private class Resposta(val codigo: Int, val cabecalho: String, val corpo: String) {
+        val json: JsonObject get() = Json.parseToJsonElement(corpo).jsonObject
+    }
+
+    /** HTTP escrito à mão: os clientes prontos não deixam mandar o Host errado. */
+    private fun pede(metodo: String, caminho: String, vararg cabecalhos: String, corpo: String = "", host: String = "127.0.0.1:${pagina.numeroDaPorta}"): Resposta =
+        Socket("127.0.0.1", pagina.numeroDaPorta).use { s ->
+            val linhas = listOf("$metodo $caminho HTTP/1.1", "Host: $host", "Connection: close", "Content-Length: ${corpo.toByteArray().size}") + cabecalhos
+            s.getOutputStream().write((linhas.joinToString("\r\n") + "\r\n\r\n" + corpo).toByteArray())
+            val t = s.getInputStream().readAllBytes().decodeToString()
+            Resposta(t.split(' ')[1].toInt(), t.substringBefore("\r\n\r\n"), t.substringAfter("\r\n\r\n"))
+        }
+
+    private val biscoito get() = "Cookie: xj=${pagina.chaveDaTela}"
+
+    private fun esperaAte(segundos: Int = 30, oque: String, pronto: () -> Boolean) {
+        val fim = System.currentTimeMillis() + segundos * 1_000
+        while (!pronto()) {
+            assertTrue("não chegou: $oque", System.currentTimeMillis() < fim)
+            Thread.sleep(100)
+        }
+    }
+
+    @Test fun `so quem abriu o programa ve a tela`() {
+        assertEquals(403, pede("GET", "/").codigo)
+        assertEquals(403, pede("GET", "/api/estado").codigo)
+        assertEquals(403, pede("GET", "/?chave=errada").codigo)
+        val r = pede("GET", "/?chave=${pagina.chaveDaTela}")
+        assertEquals(200, r.codigo)
+        assertTrue(r.cabecalho, "HttpOnly; SameSite=Strict" in r.cabecalho)
+        assertEquals(200, pede("GET", "/api/estado", biscoito).codigo)
+        // Um site que aponta o próprio nome para 127.0.0.1, ou que pede de outra página.
+        assertEquals(403, pede("GET", "/api/estado", biscoito, host = "site.example:${pagina.numeroDaPorta}").codigo)
+        assertEquals(403, pede("GET", "/api/estado", biscoito, "Origin: http://site.example").codigo)
+        assertEquals(403, pede("POST", "/api/desconectar", biscoito).codigo)
+        assertEquals(403, pede("POST", "/api/encerrar", "X-XJ: 1").codigo)
+        assertEquals(0, encerrou)
+        assertEquals(404, pede("GET", "/../versao.txt", biscoito).codigo)
+        assertEquals(413, pede("POST", "/api/conectar", biscoito, "X-XJ: 1", corpo = "x".repeat(100_001)).codigo)
+    }
+
+    @Test fun `a chave da ponte e outra`() {
+        fun chama(chave: String, nome: String) = pede("POST", "/ponte/chama", "Authorization: Bearer $chave", corpo = """{"name":"$nome"}""")
+        assertEquals(403, chama(pagina.chaveDaTela, "list_trips").codigo)
+        assertEquals(403, chama("", "list_trips").codigo)
+        assertEquals(200, chama(pagina.chaveDaPonte, "list_trips").codigo)
+        assertEquals("true", chama(pagina.chaveDaPonte, "apaga_codigos").json["isError"]!!.jsonPrimitive.content)
+        assertEquals(403, pede("GET", "/api/estado", "Cookie: xj=${pagina.chaveDaPonte}").codigo)
+    }
+
+    @Test fun `da placa ate a tela e o Claude`() {
+        pede("POST", "/api/conectar", biscoito, "X-XJ: 1", corpo = """{"onde":"${SimScenario.BOARD.address}"}""").let { assertEquals(it.corpo, 200, it.codigo) }
+        esperaAte(oque = "conexão com o carro") { pede("GET", "/api/estado", biscoito).json["situacao"]!!.jsonPrimitive.content == "ligada" }
+        esperaAte(oque = "rotação") { pede("GET", "/api/estado", biscoito).json["sinais"]!!.jsonArray.any { it.jsonObject["chave"]!!.jsonPrimitive.content == "rpm" } }
+        val estado = pede("GET", "/api/estado", biscoito).json
+        assertEquals("true", estado["simulada"]!!.jsonPrimitive.content)
+        assertEquals("leitura", estado["chave"]!!.jsonPrimitive.content)
+
+        esperaAte(oque = "viagem guardada na placa") {
+            (Json.parseToJsonElement(pede("GET", "/api/viagens", biscoito).corpo) as JsonArray).any { it.jsonObject["daPlaca"]!!.jsonPrimitive.content == "true" }
+        }
+        val id = (Json.parseToJsonElement(pede("GET", "/api/viagens", biscoito).corpo) as JsonArray)
+            .first { it.jsonObject["daPlaca"]!!.jsonPrimitive.content == "true" }.jsonObject["id"]!!.jsonPrimitive.content
+        val viagem = pede("GET", "/api/viagem?id=$id", biscoito).json
+        assertTrue(viagem["sinais"]!!.jsonArray.size > 5)
+        assertTrue("o óleo ouvido na rede entra no check-up", viagem["semResposta"]!!.jsonArray.any { "a placa leu de" in it.jsonPrimitive.content })
+        val serie = pede("GET", "/api/serie?id=$id&sinais=12,5", biscoito).json["series"]!!.jsonArray
+        assertEquals(2, serie.size)
+        assertTrue(serie[0].jsonObject["valores"]!!.jsonArray.count { it.jsonPrimitive.content != "null" } > 500)
+        val csv = pede("GET", "/api/viagem.csv?id=$id", biscoito).corpo.lines()
+        assertTrue(csv[0], csv[0].startsWith("hora;segundo;Água (°C);"))
+        assertTrue("${csv.size} linhas", csv.size > 580)
+
+        esperaAte(oque = "registro da rede no disco") { programa.bruto.latest() != null }
+        val texto = runBlocking { programa.ferramentas.chama("get_raw_bus", null) }.toString()
+        assertTrue(texto.take(400), "8C" in texto && "byte_max" in texto)
+    }
+
+    @Test fun `em ingles nao sobra portugues`() {
+        fun tela() = pede("GET", "/?chave=${pagina.chaveDaTela}").corpo
+        fun troca(para: String) = pede("POST", "/api/idioma", biscoito, "X-XJ: 1", corpo = """{"idioma":"$para"}""").codigo
+        assertEquals(403, pede("GET", "/ingles.js").codigo)
+        assertTrue("lang=\"pt-BR\"" in tela())
+        assertEquals(400, troca("xx"))
+        assertEquals(200, troca("en"))
+        assertTrue("lang=\"en\"" in tela())
+        assertEquals("Not found", pede("GET", "/nada", biscoito).json["erro"]!!.jsonPrimitive.content)
+
+        pede("POST", "/api/conectar", biscoito, "X-XJ: 1", corpo = """{"onde":"${SimScenario.BOARD.address}"}""")
+        esperaAte(oque = "leituras") { pede("GET", "/api/estado", biscoito).json["sinais"]!!.jsonArray.size > 5 }
+        esperaAte(oque = "viagem guardada na placa") { "\"daPlaca\":true" in pede("GET", "/api/viagens", biscoito).corpo }
+        val id = Json.parseToJsonElement(pede("GET", "/api/viagens", biscoito).corpo).jsonArray
+            .first { it.jsonObject["daPlaca"]!!.jsonPrimitive.content == "true" }.jsonObject["id"]!!.jsonPrimitive.content
+        val comAcento = Regex("[^\"]*[à-úÀ-Ú][^\"]*")
+        for (caminho in listOf("/api/estado", "/api/viagens", "/api/viagem?id=$id", "/api/serie?id=$id&sinais=12,5")) {
+            val sobras = comAcento.findAll(pede("GET", caminho, biscoito).corpo).map { it.value }.filter { it != "Português" }.toList()
+            assertEquals(caminho, emptyList<String>(), sobras)
+        }
+        val csv = pede("GET", "/api/viagem.csv?id=$id", biscoito)
+        assertTrue(csv.corpo.take(100), csv.corpo.startsWith("time,second,Coolant (°C),"))
+        assertTrue(csv.cabecalho, "filename=\"simulated_" in csv.cabecalho)
+
+        // Com as mensagens marcadas "yes" em vez de "sim", a leitura da rede continua entendendo o registro.
+        esperaAte(oque = "registro da rede no disco") { programa.bruto.latest() != null }
+        assertTrue("\\\"known\\\":true" in runBlocking { programa.ferramentas.chama("get_raw_bus", null) }.toString())
+
+        // Ao abrir de novo, a escolha vence o idioma do Windows.
+        Texts.language = Language.PORTUGUESE
+        Idioma.inicia(Context(pasta.root), Locale.of("pt", "BR"))
+        assertEquals(Language.ENGLISH, Texts.language)
+    }
+
+    @Test fun `sem escolha segue o Windows`() {
+        Idioma.inicia(Context(pasta.root), Locale.of("pt", "PT"))
+        assertEquals(Language.PORTUGUESE, Texts.language)
+        Idioma.inicia(Context(pasta.root), Locale.GERMANY)
+        assertEquals(Language.ENGLISH, Texts.language)
+    }
+
+    @Test fun `todo texto tem traducao`() {
+        val fontes = File("src/main/kotlin/computador").listFiles()!!.filter { it.name != "Idioma.kt" }.map { it.readText() }
+        val usados = fontes.flatMap { f -> Regex("""fala\("([^"]*)"""").findAll(f).map { it.groupValues[1] } }.toSet() + Conexao.CELULAR_ASSUMIU
+        assertTrue("${usados.size}", usados.size > 20)
+        assertEquals(emptySet<String>(), usados - INGLES.keys)
+
+        val pagina = File("src/main/resources/pagina")
+        val frase = """'((?:[^'\\\n]|\\.)*)'"""
+        val ingles = Regex("(?m)^  $frase: $frase,$").findAll(File(pagina, "ingles.js").readText()).associate { it.groupValues[1] to it.groupValues[2] }
+        val tela = File(pagina, "tela.js").readText()
+        val pedidos = Regex("""\bt\($frase""").findAll(tela).map { it.groupValues[1] }.toSet()
+        assertTrue("${pedidos.size}", pedidos.size > 80)
+        assertEquals(emptySet<String>(), pedidos - ingles.keys)
+        val acento = Regex("[à-úÀ-Ú]")
+        assertEquals(emptySet<String>(), Regex(frase).findAll(tela).map { it.groupValues[1] }.filter { acento in it }.toSet() - ingles.keys)
+        val fixos = Regex(">([^<>]*)<").findAll(File(pagina, "tela.html").readText()).map { it.groupValues[1].trim() }.filter { acento in it }.toSet()
+        assertEquals(emptySet<String>(), fixos - ingles.keys)
+        val marca = Regex("""\{\d\}""")
+        fun marcas(s: String) = marca.findAll(s).map { it.value }.sorted().toList()
+        (ingles + INGLES).forEach { (pt, en) -> assertEquals(pt, marcas(pt), marcas(en)) }
+    }
+
+    @Test fun `o Claude so tem leituras`() {
+        val c = programa.ferramentas.catalogo()
+        val nomes = c["ferramentas"]!!.jsonArray.map { it.jsonObject["name"]!!.jsonPrimitive.content }
+        assertTrue(nomes.toString(), nomes.all { it.startsWith("get_") || it.startsWith("list_") })
+        assertTrue("get_checkup" in nomes && "get_board_status" in nomes && Ferramentas.SO_NO_CELULAR.none { it in nomes })
+        val instrucoes = c["instrucoes"]!!.jsonPrimitive.content
+        assertTrue("Answer in the language the owner writes in" in instrucoes && "in Portuguese" !in instrucoes)
+        assertTrue(c["ferramentas"]!!.jsonArray.all { "\"readOnlyHint\":true" in it.toString() })
+    }
+
+    @Test fun `fechar a janela so encerra depois de um tempo sem ninguem`() {
+        val agora = System.currentTimeMillis()
+        pede("GET", "/api/estado", biscoito)
+        assertFalse(pagina.sobrando(agora + 3_600_000))
+        pede("POST", "/api/fechou", biscoito)
+        assertFalse(pagina.sobrando(agora + 30_000))
+        assertTrue(pagina.sobrando(agora + 200_000))
+        pede("GET", "/api/estado", biscoito)  // era só um F5
+        assertFalse(pagina.sobrando(agora + 200_000))
+    }
+
+    @Test fun `ajustes voltam ao abrir de novo`() {
+        val c = Context(pasta.root)
+        c.getSharedPreferences("x", 0).edit().putString("nome", "Jipe: água = boa").putLong("n", 7).remove("nada").apply()
+        val p = Context(pasta.root).getSharedPreferences("x", 0)
+        assertEquals("Jipe: água = boa", p.getString("nome", null))
+        assertEquals(7, p.getLong("n", 0))
+        p.edit().clear().putBoolean("b", true).apply()
+        assertFalse(Context(pasta.root).getSharedPreferences("x", 0).contains("nome"))
+    }
+
+    /** Uma placa que entrega a conversa ao celular quando o teste manda. */
+    private class Tomavel(private val de: SimulatedBoardTransport = SimulatedBoardTransport(SimScenario.BOARD)) : BoardTransport by de {
+        private val saida = Channel<ByteArray>(Channel.UNLIMITED)
+        override val incoming get() = saida
+        suspend fun repassa() { for (b in de.incoming) saida.trySend(b); saida.close() }
+        fun toma() { saida.trySend(BoardCodec.encode(BoardNotice.FAULT, 1, intArrayOf(0, 0, 0, 0, 0, 5))) }
+        override suspend fun connect(address: String) = de.connect(SimScenario.BOARD.address)
+    }
+
+    @Test fun `placa tomada pelo celular nao e disputada`() {
+        val p = programa
+        val abertas = ArrayList<Tomavel>()
+        val conexao = p.novaConexao(portas = { listOf(Porta("COM9", "Placa", true)) }) {
+            Tomavel().also { t -> abertas += t; p.escopo.launch { t.repassa() } }
+        }
+        conexao.conecta(null)
+        esperaAte(oque = "placa em uso") { p.estado.obd.value is ObdConnectionState.Connected }
+        abertas.single().toma()
+        esperaAte(oque = "aviso de que o celular assumiu") { conexao.fase == Conexao.Fase.CelularAssumiu }
+        Thread.sleep(7_000)
+        assertEquals("não tenta de novo sozinho", 1, abertas.size)
+        conexao.desconecta()
+    }
+
+    @Test fun `sem placa fica procurando e nao toca em outras portas`() {
+        var abriu = 0
+        val conexao = programa.novaConexao(portas = { listOf(Porta("COM1", "Outra coisa", false)) }) { abriu++; Tomavel() }
+        conexao.conecta(null)
+        Thread.sleep(3_500)
+        assertEquals(Conexao.Fase.Procurando, conexao.fase)
+        assertEquals(0, abriu)
+        conexao.desconecta()
+    }
+}

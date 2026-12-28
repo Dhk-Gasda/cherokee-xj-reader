@@ -1,0 +1,59 @@
+# Reader for the 1998 Jeep Cherokee XJ
+
+*[Leia em português](README.pt-BR.md)*
+
+A free and open way to see, on your phone or computer, what your Cherokee knows about itself: temperature, battery, fault codes, trips and fuel use.
+
+I'm Maycon, owner of a 1998 XJ 4.0 in Blumenau, Brazil. I made this project with the help of artificial intelligence (Claude, by Anthropic). I'm not selling anything. I want other owners to test it, criticize it and improve it.
+
+> **Warning: nothing here has run on a real vehicle yet.** The app and the Windows program have only been opened on one phone and one computer. Data reading has only been tested with a simulated Cherokee. Do not replace your gauges with the app, and do not have the board manufactured yet.
+
+## Where to start
+
+| You are... | Read |
+|---|---|
+| An XJ owner who wants to understand the idea | [Understand the project](docs/en/1-understand-the-project.md) |
+| An XJ owner who wants to test the app | [How to test the app](docs/en/2-how-to-test-the-app.md) |
+| Curious, with no car or adapter nearby | [Windows program](docs/en/3-windows-program.md), which includes a simulated car |
+| Someone who knows electronics | [The board](docs/en/4-the-board.md) |
+| A programmer | [How to help](docs/en/5-how-to-help.md) |
+| Someone whose XJ is acting up | [Common XJ faults](docs/en/faults-and-obd.md) |
+
+## The four parts
+
+| Part | What it is | Version | Status |
+|---|---|---|---|
+| Android app | Shows the data, warns about overheating, reads fault codes and saves trips | 1.7.0 | Can be tested with a common OBD2 adapter |
+| Board | Our own reader, which also listens to the Cherokee's internal network | 0.2 | Design only. **Do not manufacture yet** |
+| Board firmware | What runs inside the board | 0.1.6 | Needs the board |
+| Windows program | Reads the board over USB and can be connected to Claude | 0.2.0 | Can be explored with the simulated board |
+
+The app and the board, with the current software, **only read**. They do not clear codes and do not write anything to the vehicle.
+
+The app and the Windows program are available in English and Portuguese. In both languages, units stay in km, °C and Brazilian reais (R$).
+
+## Folders
+
+Folder names are in Portuguese.
+
+- `instalar` (install): the app and the Windows program, ready to use.
+- `docs/en` and `docs/pt`: plain-language guides in English and Portuguese. The `technical` subfolder is for those who want the details.
+- `placa-0.2` (board): schematic, KiCad project and board files.
+- `codigo` (code): the source code of the three programs.
+- `referencias` (references): material from Chrysler Scanner, the open project used as a reference.
+
+## Thanks
+
+This project stands on the work of people who shared theirs:
+
+- **Muhammad Zulali**, who used AI to read a **1994 Cherokee XJ 4.0** and published [xj-scanner](https://github.com/MZULALI/xj-scanner) and [the video about it](https://www.youtube.com/watch?v=WPj3aQ-xxpI). Our guide for analyzing trips with Claude is adapted from that project.
+- **László Dániel**, author of [Chrysler Scanner](https://github.com/laszlodaniel/ChryslerScanner), the reference for our board and for much of what is known about Chrysler's networks.
+- **Shreyam**, author of [Agentic Car](https://github.com/Shreyamkmr/AgenticCar), the base of our Android app.
+- **Stream Lab - Tech**, whose [video about a 1998 XJ](https://www.youtube.com/watch?v=PIX5y6LZQ6w) inspired this project.
+
+## Notices
+
+- Use at your own risk. There is no warranty.
+- Do not handle the app while driving.
+- This project is not made by, or connected to, Jeep or Stellantis. The names only say which vehicle it is for.
+- You may copy, change and distribute it, following the license of each part. See [Licenses and credits](LICENSES-AND-CREDITS.md).

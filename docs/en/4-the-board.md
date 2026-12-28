@@ -1,0 +1,38 @@
+# The board
+
+**It is a prototype that exists only on the computer. Do not have version 0.2 manufactured.** It has not been reviewed by an engineer, and the smaller 0.3 will replace it.
+
+![Drawing of board 0.2](../../placa-0.2/imagem-da-placa.png)
+
+## Why our own board
+
+A common adapter reads standard OBD2. The board also listens to the CCD network, where oil pressure and fuel level should come from, and reads faults over the SCI line. It also saves trips by itself, without the phone.
+
+## Summary
+
+| Item | Value |
+|---|---|
+| Processor | ESP32-S3, with Bluetooth LE and USB-C |
+| Size of 0.2 | 120 × 86 mm, 4 layers, 235 parts |
+| Connection to the vehicle | Cable to the OBD2 port |
+| Current while asleep | About 1 mA, by calculation |
+| Goal for 0.3 | Plug directly into the port, as small as possible |
+
+## The main caution: 12 V and 20 V
+
+The board has parts that generate the voltages used to program Chrysler modules. They are for a future feature. On the vehicle, one of these voltages at the wrong time can burn the engine module.
+
+That is why there are interlocks: a physical switch, a signal the firmware must keep alive and a power cutoff. **The interlocks have only been calculated and simulated.** The current firmware has no command that turns these voltages on. Programming is not part of this public test.
+
+## For reviewers
+
+- [Reviewer's guide](technical/board-review-guide.md): decisions, expected values, open points and bench tests.
+- [Schematic in PDF](../../placa-0.2/esquema.pdf) and the KiCad project in `placa-0.2/projeto-kicad`. Notes inside these files are in Portuguese.
+- [What we changed from Chrysler Scanner V2.40](technical/v2.40-schematic-analysis.md).
+
+The questions where we most want help:
+
+1. Does the interlock on the programming voltages withstand a firmware crash?
+2. Are the filter and threshold of the CCD receiver right?
+3. Can the input protector handle the alternator surge of an XJ?
+4. Does the board send any pulse to the vehicle network at power-up?

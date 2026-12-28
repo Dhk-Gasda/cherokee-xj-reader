@@ -1,0 +1,27 @@
+* Trava 0.2: PROG_EN alternando a 10 kHz de 1 a 21 ms, depois parado em nivel alto; chave GRAVAR ligada
+.model NM NMOS(LEVEL=1 VTO=0.9 KP=0.5 LAMBDA=0.01 CGSO=1e-6 CGDO=5e-7 IS=1e-14)
+.model PM PMOS(LEVEL=1 VTO=-2.0 KP=1.0 LAMBDA=0.01 CGSO=1e-6 CGDO=5e-7 IS=1e-14)
+.model PL PMOS(LEVEL=1 VTO=-0.9 KP=10 LAMBDA=0.01 IS=1e-14)
+.model DR D(IS=1e-9 RS=0.05 N=1.7)
+.model DS D(IS=1e-6 RS=0.05 N=1.05)
+.model SW SW(VT=0.5 VH=0.01 RON=20 ROFF=1G)
+V33 v33 0 3.3
+Vp pe 0 PWL(0 0 30m 0)
+Bp x 0 V= time<1m ? 0 : (time<21m ? (sin(62831.85*(time-1m))>0 ? 3.3 : 0) : 3.3)
+Rp x pe2 50
+C1 pe2 ac 100n
+D1 0 ac DS
+D2 ac dc DS
+C2 dc 0 1u
+R1 dc 0 100k
+Rsw dc arm 0.1
+R2 arm 0 10k
+Rin arm 0 150k
+.tran 2u 80m 0 2u
+.measure tran antes MAX v(arm) FROM=0 TO=1m
+.measure tran ativo_min MIN v(arm) FROM=12m TO=21m
+.measure tran ativo_max MAX v(arm) FROM=12m TO=21m
+.measure tran apos10ms FIND v(arm) AT=31m
+.measure tran cai_0v8 WHEN v(arm)=0.8 FALL=LAST
+.measure tran cai_0v4 WHEN v(arm)=0.4 FALL=LAST
+.end

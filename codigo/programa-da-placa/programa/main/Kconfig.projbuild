@@ -1,0 +1,18 @@
+menu "Leitor XJ"
+    config LEITOR_BANCADA
+        bool "Versão para o chip simulado (QEMU)"
+        default n
+        help
+            Conversa pela UART0 no lugar da USB, sem Bluetooth e com tensão de bateria fixa.
+            Não gravar na placa.
+    config LEITOR_BANCADA_DIAGNOSTICO
+        bool "Chip simulado: ligar as linhas K e SCI no lugar da rede CCD"
+        depends on LEITOR_BANCADA
+        default n
+    config LEITOR_LINHA_L
+        bool "Usar também a linha L (pino 15) no despertar do OBD"
+        default n
+        help
+            Na XJ 98 o pino 15 pode ir ao módulo do câmbio. Só ligar depois de confirmar no carro,
+            se o módulo do motor não acordar apenas pela linha K.
+endmenu

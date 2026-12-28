@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Cherokee XJ</string>
+
+    <string name="permissions_title">Permissões necessárias</string>
+    <string name="permissions_rationale">O acesso a dispositivos próximos conecta o leitor OBD2 pareado. As notificações mostram os alarmes e a gravação em andamento.</string>
+    <string name="action_grant">Permitir</string>
+    <string name="action_open_settings">Abrir ajustes</string>
+
+    <string name="device_label">Leitor OBD2</string>
+    <string name="device_none">Nenhum leitor pareado</string>
+    <string name="device_help">Pareie o leitor nos ajustes de Bluetooth do celular. Um leitor OBD2 comum precisa ter Bluetooth clássico. Na placa própria (XJ-Leitor), toque no botão BOOT dela. Quando a luz azul piscar, pareie em até 2 minutos, com a senha da etiqueta.\n\nSe a placa não aparecer, ela pode estar dormindo: ligue a ignição ou toque no BOOT.</string>
+    <string name="device_help_open">Como parear um leitor</string>
+    <string name="board_mode_read_only">Placa em modo só leitura (chave GRAVAR desligada)</string>
+    <string name="board_mode_writing">Chave GRAVAR ligada na placa. Este app continua só lendo. Para rodar, deixe a chave desligada.</string>
+    <string name="board_mode_unknown">Esta placa não informa a posição da chave GRAVAR</string>
+    <string name="watch_on">Vigiando · água lida %1$s</string>
+    <string name="watch_off_since">Sem vigilância · água lida %1$s</string>
+    <string name="watch_off_no_reading">Sem vigilância · ainda sem leitura da água</string>
+    <string name="watch_off_disconnected">Sem vigilância · leitor desconectado</string>
+    <string name="age_now">agora</string>
+    <string name="age_seconds">há %1$d s</string>
+    <string name="age_minutes">há %1$d min</string>
+    <string name="action_connect">Conectar</string>
+    <string name="action_disconnect">Desconectar</string>
+
+    <string name="obd_disconnected">Desconectado</string>
+    <string name="obd_connecting">Conectando a %1$s…</string>
+    <string name="obd_initializing">Preparando %1$s…</string>
+    <string name="obd_connected">Conectado a %1$s</string>
+    <string name="obd_error">Erro: %1$s</string>
+
+    <string name="gauge_rpm">rpm</string>
+    <string name="gauge_speed">km/h</string>
+    <string name="value_unknown">—</string>
+    <string name="metric_coolant">Água %1$s °C</string>
+    <string name="metric_load">Carga %1$s %%</string>
+    <string name="metric_voltage">%1$s V</string>
+    <string name="trip_active">Viagem em gravação</string>
+    <string name="trip_inactive">Nenhuma viagem em gravação</string>
+
+    <string name="alerts_title">Alarmes</string>
+    <string name="alerts_help">Valores de partida, ainda sem conferir no carro nem no manual da 98. O ponteiro do painel do carro continua sendo a referência.</string>
+    <string name="alerts_active_none">Os alarmes funcionam só com o leitor conectado.</string>
+    <string name="alerts_coolant_attention">Água: atenção (°C)</string>
+    <string name="alerts_coolant_critical">Água: parar (°C)</string>
+    <string name="alerts_charging_low">Carga baixa, motor ligado (V)</string>
+    <string name="alerts_charging_high">Carga alta (V)</string>
+    <string name="alerts_battery_low">Bateria fraca, motor desligado (V)</string>
+    <string name="alerts_invalid">Confira os valores: atenção precisa ser menor que parar.</string>
+    <string name="alerts_no_factory_module">Sem o módulo original, o app pode não receber dados do motor, e aí os alarmes não tocam. Use os alarmes da injeção programável.</string>
+    <string name="alerts_volume_low">O volume de alarme do celular está baixo. Aumente antes de dirigir.</string>
+    <string name="alerts_levels">Ajustar níveis</string>
+    <string name="alerts_test">Testar som</string>
+    <string name="alerts_reset">Voltar ao padrão</string>
+    <string name="alert_silence">Silenciar 5 min</string>
+    <string name="alert_silenced">Som silenciado</string>
+
+    <string name="alert_overheat_attention">Motor esquentando: %1$s °C</string>
+    <string name="alert_overheat_attention_action">Alivie o acelerador e acompanhe o ponteiro. Se continuar subindo, pare.</string>
+    <string name="alert_overheat_critical">PARE: motor a %1$s °C</string>
+    <string name="alert_overheat_critical_action">Pare em lugar seguro e desligue o motor. Não abra o radiador nem o reservatório quente.</string>
+    <string name="alert_overheat_stale">Última leitura: motor a %1$s °C, e parei de receber</string>
+    <string name="alert_overheat_stale_action">Olhe o ponteiro agora. Se estiver alto, pare em lugar seguro e desligue o motor. Silenciar encerra este aviso.</string>
+    <string name="alert_voltage_lost">Sem leitura da tensão</string>
+    <string name="alert_voltage_lost_action">O alarme de bateria e alternador não está funcionando. Olhe o painel do carro.</string>
+    <string name="alert_charging_low">Alternador carregando pouco: %1$s V</string>
+    <string name="alert_charging_low_action">O carro pode estar usando só a bateria. Confira correia, cabos e alternador.</string>
+    <string name="alert_charging_very_low">Bateria sem carga: %1$s V</string>
+    <string name="alert_charging_very_low_action">O motor pode apagar. Desligue o que não precisa e procure um lugar seguro.</string>
+    <string name="alert_charging_high">Tensão alta demais: %1$s V</string>
+    <string name="alert_charging_high_action">Risco para a bateria e os módulos. Confira o alternador logo.</string>
+    <string name="alert_battery_low">Bateria fraca: %1$s V</string>
+    <string name="alert_battery_low_action">Com o motor desligado, a bateria precisa de carga ou teste.</string>
+    <string name="alert_coolant_lost">Sem leitura da água</string>
+    <string name="alert_coolant_lost_action">O alarme de temperatura não está funcionando. Olhe o ponteiro do carro.</string>
+    <string name="alert_connection_lost">Perdi a conexão com o carro</string>
+    <string name="alert_connection_lost_action">Nenhum alarme funciona até reconectar. Olhe o painel do carro.</string>
+
+    <string name="mcp_title">Consulta pelo Claude</string>
+    <string name="network_wifi_ip">Wi-Fi: %1$s</string>
+    <string name="network_no_wifi">Fora do Wi-Fi</string>
+    <string name="mcp_starting">Ligando…</string>
+    <string name="mcp_waiting_wifi">Esperando o Wi-Fi</string>
+    <string name="mcp_running">Consulta em %1$s</string>
+    <string name="mcp_active_at">Endereço no Wi-Fi: %1$s</string>
+    <string name="mcp_error">Erro na consulta: %1$s</string>
+    <string name="mcp_client_hint">claude mcp add --transport http cherokee %1$s</string>
+    <string name="mcp_token_note">O código curto no fim é a chave de acesso neste Wi-Fi. Ele não funciona pela internet.</string>
+    <string name="action_new_token">Trocar chaves (desconecta todos)</string>
+    <string name="public_access_title">Acesso pela internet</string>
+    <string name="public_access_off">Desligado: ninguém acessa pela internet.</string>
+    <string name="public_access_on">Ligado: quem tiver o endereço lê os dados do carro, inclusive as rotas.</string>
+    <string name="public_access_intro">Dá ao claude.ai um endereço https para este celular, por um túnel gratuito da Cloudflare. O endereço termina em uma chave longa e secreta. Trate como senha.</string>
+    <string name="mcp_no_wifi">Sem Wi-Fi: só o acesso pela internet alcança o app.</string>
+    <string name="mcp_no_wifi_short">só pela internet</string>
+    <string name="action_set_up">Configurar</string>
+    <string name="action_back">Voltar</string>
+    <string name="action_save">Salvar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_delete">Apagar</string>
+    <string name="action_copy_url">Copiar endereço</string>
+    <string name="tunnel_step_1">1. Escolha o túnel</string>
+    <string name="tunnel_step_2">2. Acesso pela internet</string>
+    <string name="tunnel_quick_title">Túnel rápido (sem conta)</string>
+    <string name="tunnel_quick_body">Grátis e imediato. O endereço muda toda vez que o túnel liga, e aí é preciso colar de novo no claude.ai.</string>
+    <string name="tunnel_named_title">Túnel com nome (endereço fixo)</string>
+    <string name="tunnel_named_body">Pede conta gratuita na Cloudflare e um domínio próprio. Em Zero Trust → Networks → Tunnels, crie um túnel, aponte um endereço público para http://127.0.0.1:8080 e cole aqui a chave e o endereço.</string>
+    <string name="tunnel_token_label">Chave do túnel</string>
+    <string name="tunnel_hostname_label">Endereço público (ex.: carro.exemplo.com)</string>
+    <string name="tunnel_locked_note">Desligue o acesso pela internet para trocar o túnel.</string>
+    <string name="tunnel_starting">Ligando o túnel…</string>
+    <string name="tunnel_running_short">Ligado, túnel conectado</string>
+    <string name="tunnel_error_short">Ligado, com erro no túnel (tentando de novo)</string>
+    <string name="tunnel_error">Erro no túnel, tentando de novo: %1$s</string>
+    <string name="tunnel_unavailable">Este celular não aceita o túnel (só modelos arm64).</string>
+    <string name="tunnel_waiting_mcp">Esperando a consulta ligar…</string>
+    <string name="tunnel_public_url">Endereço para adicionar no claude.ai, em Conectores:</string>
+    <string name="tunnel_quick_changes">Túnel rápido: este endereço muda quando o túnel reinicia.</string>
+
+    <string name="notification_channel_name">Gravação</string>
+    <string name="notification_alert_channel_name">Alarmes do carro</string>
+    <string name="notification_title">Cherokee XJ</string>
+    <string name="notification_starting">Iniciando…</string>
+    <string name="notification_trip_active">Gravando viagem</string>
+    <string name="notification_action_stop">Parar</string>
+
+    <string name="recording_title">Gravação</string>
+    <string name="recording_session">%1$d dados · %2$d por pedido · protocolo %3$s</string>
+    <string name="recording_vin">Chassi %1$s</string>
+    <string name="recording_trip">Viagem: %1$d leituras, %2$d guardadas (%3$.1f KB)</string>
+    <string name="recording_waiting_engine">Esperando o motor ligar para começar a gravar</string>
+    <string name="recording_dtcs">Códigos de falha: %1$s (* pendente)</string>
+    <string name="live_signals_title">Dados ao vivo (%1$d)</string>
+    <string name="gps_status">GPS: %1$s m · inclinação %2$s %% · ±%3$s m</string>
+    <string name="gps_off">GPS desligado: permita a localização para gravar a rota</string>
+    <string name="gps_waiting">GPS: esperando sinal…</string>
+    <string name="action_allow">Permitir</string>
+    <string name="vehicle_title">Meu carro</string>
+    <string name="raw_bus_title">Registro da rede do carro</string>
+    <string name="raw_bus_help">Guarda todas as mensagens que a placa própria ouve, inclusive as desconhecidas, para descobrir o que a Cherokee transmite. Vale a partir da próxima conexão. Ficam os 5 últimos arquivos.</string>
+    <string name="raw_bus_share">Enviar o último registro</string>
+    <string name="raw_bus_empty">Ainda não há registro. Ligue a opção e conecte à placa própria.</string>
+    <string name="developer_title">Modo de teste</string>
+    <string name="developer_help">Mostra Cherokees simuladas na lista de leitores, para testar sem o carro. As viagens simuladas não entram no hodômetro, no consumo nem nos custos.</string>
+    <string name="action_show">Mostrar</string>
+    <string name="action_hide">Esconder</string>
+
+    <string name="error_no_bluetooth">Este celular não tem Bluetooth</string>
+</resources>

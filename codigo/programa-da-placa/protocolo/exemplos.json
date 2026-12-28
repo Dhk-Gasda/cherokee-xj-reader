@@ -1,0 +1,114 @@
+[
+ {
+  "nome": "HELLO pedido",
+  "tipo": 1,
+  "seq": 1,
+  "dados_hex": "01",
+  "quadro_hex": "aa55010101000100014f81"
+ },
+ {
+  "nome": "HELLO resposta",
+  "tipo": 129,
+  "seq": 1,
+  "dados_hex": "0001013f000000302e312e3000584a2d3030303100",
+  "quadro_hex": "aa550181010015000001013f000000302e312e3000584a2d30303031003b1d"
+ },
+ {
+  "nome": "CCD_CONFIG liga a escuta",
+  "tipo": 16,
+  "seq": 2,
+  "dados_hex": "01",
+  "quadro_hex": "aa5501100200010001b930"
+ },
+ {
+  "nome": "CCD_CONFIG resposta OK",
+  "tipo": 144,
+  "seq": 2,
+  "dados_hex": "00",
+  "quadro_hex": "aa5501900200010000b8f4"
+ },
+ {
+  "nome": "CCD_FILTER só ID 0x24 e 0x8C",
+  "tipo": 17,
+  "seq": 3,
+  "dados_hex": "248c",
+  "quadro_hex": "aa55011103000200248c5940"
+ },
+ {
+  "nome": "CCD_FRAME 24 00 + soma (dados inventados)",
+  "tipo": 65,
+  "seq": 100,
+  "dados_hex": "3930000000240024",
+  "quadro_hex": "aa5501416400080039300000002400247f41"
+ },
+ {
+  "nome": "CCD_FRAME soma errada (dados inventados)",
+  "tipo": 65,
+  "seq": 101,
+  "dados_hex": "70300000018c809000",
+  "quadro_hex": "aa5501416500090070300000018c809000bd0b"
+ },
+ {
+  "nome": "HEARTBEAT rede viva, 13,82 V",
+  "tipo": 64,
+  "seq": 102,
+  "dados_hex": "60ea0000fc35010228000000001400000300000000000000",
+  "quadro_hex": "aa5501406600180060ea0000fc350102280000000014000003000000000000007ef8"
+ },
+ {
+  "nome": "HEARTBEAT carro calado há 5 s, 12,10 V",
+  "tipo": 64,
+  "seq": 103,
+  "dados_hex": "e8fd0000442f010188130000001400000300000000000000",
+  "quadro_hex": "aa55014067001800e8fd0000442f01018813000000140000030000000000000048f9"
+ },
+ {
+  "nome": "SCI_REQUEST motor, 7812,5, byte 0x10",
+  "tipo": 32,
+  "seq": 4,
+  "dados_hex": "01000101f4014000320010",
+  "quadro_hex": "aa55012004000b0001000101f40140003200108cb9"
+ },
+ {
+  "nome": "SCI_REQUEST resposta: carro calado",
+  "tipo": 160,
+  "seq": 4,
+  "dados_hex": "0170110100",
+  "quadro_hex": "aa5501a0040005000170110100719b"
+ },
+ {
+  "nome": "OBD_OPEN",
+  "tipo": 48,
+  "seq": 5,
+  "dados_hex": "33",
+  "quadro_hex": "aa55013005000100337474"
+ },
+ {
+  "nome": "OBD_OPEN resposta OK, bytes-chave 08 08",
+  "tipo": 176,
+  "seq": 5,
+  "dados_hex": "000808",
+  "quadro_hex": "aa5501b005000300000808d8d7"
+ },
+ {
+  "nome": "OBD_REQUEST 01 05 (temperatura)",
+  "tipo": 49,
+  "seq": 6,
+  "dados_hex": "e8030105",
+  "quadro_hex": "aa55013106000400e8030105da2c"
+ },
+ {
+  "nome": "OBD_REQUEST resposta 41 05 7B (83 °C)",
+  "tipo": 177,
+  "seq": 6,
+  "dados_hex": "0007486b1041057b84",
+  "quadro_hex": "aa5501b1060009000007486b1041057b847a85"
+ },
+ {
+  "nome": "PROG recusado",
+  "tipo": 224,
+  "seq": 7,
+  "dados_hex": "09",
+  "quadro_hex": "aa5501e007000100095a03"
+ }
+]

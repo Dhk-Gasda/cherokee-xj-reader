@@ -1,0 +1,21 @@
+* Chave de 20 V para o pino 6 (0.2): ARM=0 V, comando=3.3 V, trilho=0 V
+.model NM NMOS(LEVEL=1 VTO=0.9 KP=0.5 LAMBDA=0.01 CGSO=1e-6 CGDO=5e-7 IS=1e-14)
+.model PM PMOS(LEVEL=1 VTO=-2.0 KP=1.0 LAMBDA=0.01 CGSO=1e-6 CGDO=5e-7 IS=1e-14)
+.model PL PMOS(LEVEL=1 VTO=-0.9 KP=10 LAMBDA=0.01 IS=1e-14)
+.model DR D(IS=1e-9 RS=0.05 N=1.7)
+.model DS D(IS=1e-6 RS=0.05 N=1.05)
+Vpp vpp 0 0
+V5 v5 0 5
+Vs s0 0 3.3
+Va arm 0 0
+M1 nd s0 rtn 0 NM W=1 L=1
+M2 rtn arm 0 0 NM W=1 L=1
+R1 nd g 10k
+R2 vpp g 10k
+M3 dd g vpp vpp PM W=1 L=1
+D1 dd out DR
+Rpu v5 out 4.7k
+Rl out 0 1k
+.op
+.print op v(out) v(g) v(rtn)
+.end

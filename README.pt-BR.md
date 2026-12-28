@@ -1,0 +1,57 @@
+# Leitor para Jeep Cherokee XJ 98
+
+Um jeito gratuito e aberto de ver, no celular ou no computador, o que a sua Cherokee sabe sobre ela mesma: temperatura, bateria, códigos de falha, viagens e consumo.
+
+Sou o Maycon, dono de uma XJ 1998 4.0 em Blumenau, SC. Fiz este projeto com a ajuda de inteligência artificial (Claude, da Anthropic). Não vendo nada. Quero que outros donos testem, critiquem e melhorem.
+
+*[English version](README.md)*
+
+> **Atenção: nada aqui rodou ainda em um carro de verdade.** O app e o programa para Windows só foram abertos em um celular e em um computador. A leitura de dados só foi testada com uma Cherokee simulada. Não troque os ponteiros do painel pelo app, e não mande fabricar a placa ainda.
+
+## Por onde começar
+
+| Você é... | Leia |
+|---|---|
+| Dono de XJ e quer entender a ideia | [Entenda o projeto](docs/pt/1-entenda-o-projeto.md) |
+| Dono de XJ e quer testar o app | [Como testar o app](docs/pt/2-como-testar-o-app.md) |
+| Curioso, sem carro nem leitor por perto | [Programa para Windows](docs/pt/3-programa-para-windows.md), que tem um carro simulado |
+| Alguém que entende de eletrônica | [A placa](docs/pt/4-a-placa.md) |
+| Programador | [Como ajudar](docs/pt/5-como-ajudar.md) |
+| Alguém com a XJ dando defeito | [Falhas comuns da XJ](docs/pt/falhas-e-obd.md) |
+
+## As quatro partes
+
+| Parte | O que é | Versão | Situação |
+|---|---|---|---|
+| App Android | Mostra os dados, avisa se esquentar, lê falhas e guarda viagens | 1.7.0 | Pode testar com um leitor OBD2 comum |
+| Placa | Leitor próprio, que ouve também a rede interna da Cherokee | 0.2 | Só desenho. **Não fabricar ainda** |
+| Programa da placa | O que roda dentro da placa | 0.1.6 | Depende da placa |
+| Programa para Windows | Lê a placa pela USB e pode ser ligado ao Claude | 0.2.0 | Dá para conhecer com a placa simulada |
+
+O app e a placa, com os programas atuais, **só leem**. Eles não apagam códigos e não gravam nada no carro.
+
+O app e o programa para Windows têm português e inglês. Nos dois idiomas, as medidas ficam em km, °C e R$.
+
+## Pastas
+
+- `instalar`: o app e o programa para Windows prontos para usar.
+- `docs/pt` e `docs/en`: explicações em linguagem simples, em português e em inglês. As subpastas `tecnico` e `technical` são para quem quer os detalhes.
+- `placa-0.2`: esquema, projeto do KiCad e arquivos da placa.
+- `codigo`: o código dos três programas.
+- `referencias`: o material do Chrysler Scanner, projeto aberto que serviu de base.
+
+## Agradecimentos
+
+Este projeto se apoia no trabalho de quem compartilhou o seu:
+
+- **Muhammad Zulali**, que usou IA para ler uma **Cherokee XJ 1994 4.0** e publicou o [xj-scanner](https://github.com/MZULALI/xj-scanner) e [o vídeo sobre isso](https://www.youtube.com/watch?v=WPj3aQ-xxpI). O nosso roteiro para analisar viagens com o Claude é adaptado desse projeto.
+- **László Dániel**, autor do [Chrysler Scanner](https://github.com/laszlodaniel/ChryslerScanner), a referência da nossa placa e de boa parte do que se sabe sobre as redes da Chrysler.
+- **Shreyam**, autor do [Agentic Car](https://github.com/Shreyamkmr/AgenticCar), a base do nosso app Android.
+- **Stream Lab - Tech**, do [vídeo sobre uma XJ 1998](https://www.youtube.com/watch?v=PIX5y6LZQ6w) que inspirou este projeto.
+
+## Avisos
+
+- O uso é por sua conta e risco. Não há garantia.
+- Não mexa no app dirigindo.
+- Este projeto não é da Jeep nem da Stellantis e não tem ligação com elas. Os nomes só dizem em que carro ele serve.
+- Pode copiar, mudar e distribuir, seguindo a licença de cada parte. Veja [Licenças e créditos](LICENCAS-E-CREDITOS.md).

@@ -1,0 +1,38 @@
+# A placa
+
+**É um protótipo que só existe no computador. Não mande fabricar a versão 0.2.** Ela não passou por revisão de um técnico, e a 0.3, menor, vai substituí-la.
+
+![Desenho da placa 0.2](../../placa-0.2/imagem-da-placa.png)
+
+## Por que uma placa própria
+
+Um leitor comum lê o OBD2 padrão. A placa também ouve a rede CCD, de onde devem vir óleo e tanque, e lê falhas pela linha SCI. Ela ainda guarda viagens sozinha, sem o celular.
+
+## Resumo
+
+| Item | Valor |
+|---|---|
+| Processador | ESP32-S3, com Bluetooth LE e USB-C |
+| Tamanho da 0.2 | 120 × 86 mm, 4 camadas, 235 peças |
+| Ligação com o carro | Cabo para a tomada OBD2 |
+| Consumo dormindo | Cerca de 1 mA, pela conta |
+| Meta da 0.3 | Ficar plugada direto na tomada, o menor possível |
+
+## O cuidado principal: 12 V e 20 V
+
+A placa tem peças que geram as tensões usadas para gravar módulos da Chrysler. É para uma função futura. No carro, uma tensão dessas na hora errada pode queimar o módulo do motor.
+
+Por isso há travas: uma chave física, um sinal que o programa precisa manter vivo e um corte de energia. **As travas foram só calculadas e simuladas.** O programa atual não tem nenhum comando que ligue essas tensões. A gravação não faz parte deste teste público.
+
+## Para revisar
+
+- [Roteiro para o revisor](../../placa-0.2/roteiro-revisao-e-bancada.md): decisões, valores esperados, dúvidas e testes de bancada.
+- [Esquema em PDF](../../placa-0.2/esquema.pdf) e projeto do KiCad em `placa-0.2/projeto-kicad`.
+- [O que mudamos em relação ao Chrysler Scanner V2.40](tecnico/analise-do-esquema-v2.40.md).
+
+As dúvidas em que mais queremos ajuda:
+
+1. A trava das tensões de gravação resiste a um programa travado?
+2. O receptor da CCD está com o filtro e o limiar certos?
+3. O protetor de entrada aguenta o pico do alternador de uma XJ?
+4. A placa solta algum pulso na rede do carro ao ligar?

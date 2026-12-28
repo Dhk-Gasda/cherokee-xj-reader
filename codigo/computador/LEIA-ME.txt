@@ -1,0 +1,54 @@
+CHEROKEE XJ NO COMPUTADOR, versão 0.2.0
+
+English instructions: README.txt
+
+Lê a Cherokee pela nossa placa, ligada na USB do computador, e deixa o Claude consultar as leituras.
+A versão 0.1.0 já rodou em um Windows de verdade. O programa ainda não rodou com a placa de verdade nem no carro.
+
+
+INSTALAR
+
+1. Extraia o arquivo .zip inteiro para uma pasta sua, por exemplo Documentos\Cherokee XJ.
+2. Abra "Cherokee XJ.exe". Não precisa instalar Java nem driver.
+3. O Windows pode mostrar um aviso azul, porque o programa não tem assinatura paga. Clique em "Mais informações" e
+   depois em "Executar assim mesmo". Faça isso só com o arquivo baixado da página oficial do projeto.
+
+Idioma: português ou inglês, na lista do alto da janela. Sem escolha, segue o do Windows.
+
+Para conhecer sem a placa: em "Mais opções", escolha "Placa própria simulada" e clique em "Conectar nela".
+
+
+USAR COM O CARRO
+
+1. Encaixe a placa na OBD e ligue a chave LIGA.
+2. Ligue a USB-C da placa no computador, com um cabo que passe dados.
+3. Vire a chave do carro. O programa acha a placa sozinho e traz as viagens que ela gravou.
+
+- Use o computador na bateria, sem o carregador. Com o carregador, uma corrente pode passar pelo cabo entre o carro e a tomada.
+- A placa conversa com um aparelho por vez. Abrir aqui tira a placa do celular, e abrir no celular tira daqui.
+- Os alarmes de temperatura e bateria aparecem na tela e apitam. O navegador só toca o som depois de um clique na página.
+- Ao terminar, tire o cabo. Com ele ligado, a placa não dorme.
+- Fechar a janela no meio de uma viagem não para a gravação: o programa continua até a viagem acabar. Para fechar de
+  vez, use "Encerrar o programa", em "Mais opções".
+
+
+LIGAR AO CLAUDE
+
+Precisa do aplicativo Claude para Windows. Com o Cherokee XJ aberto, a aba "Claude" mostra os passos e o caminho do arquivo:
+em Configurações, Extensões, instale "claude\cherokee-xj.mcpb". Depois é só perguntar, por exemplo "como a Cherokee foi na última viagem?".
+
+- O Cherokee XJ precisa estar aberto quando você perguntar.
+- O que o Claude lê vai para a conversa dele na internet, como qualquer texto que você escreve ali.
+
+
+O QUE ELE NÃO FAZ
+
+Só lê. Não apaga códigos, não aciona peças e não grava em nenhum módulo. Isso vale também para o que o Claude pede.
+
+
+ONDE FICAM OS DADOS
+
+Na pasta CherokeeXJ do seu usuário (C:\Users\seu nome\CherokeeXJ). Apagar essa pasta apaga as viagens deste computador.
+As viagens do celular ficam no celular; as da placa vão para os dois. Se algo der errado, o arquivo registro.txt dessa pasta ajuda a descobrir.
+
+Precisa do programa da placa 0.1.6. Com a 0.1.5 funciona, mas ao fechar o programa com o cabo ligado a placa não volta a gravar sozinha.

@@ -1,0 +1,7 @@
+De onde vem cada parte
+
+- Lógica de leitura, check-up e viagens: a mesma do app Cherokee XJ, que deriva do Agentic Car (licença MIT).
+- Java: Eclipse Temurin 21 (GPLv2 com exceção Classpath). Licenças em java\licencas-do-java.zip.
+- Na pasta "programa": Kotlin, kotlinx, Ktor, SDK do MCP para Kotlin, AndroidX Room e SQLite, SQLite, JSON-java (domínio público),
+  SLF4J (MIT) e jSerialComm (LGPLv3 ou Apache 2.0). As de Kotlin, Ktor, MCP e AndroidX usam Apache 2.0 ou MIT.
+- Página da tela, ponte do Claude e lançador: escritos para este projeto.

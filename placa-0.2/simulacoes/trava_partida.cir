@@ -1,0 +1,22 @@
+* Trava 0.2: um unico degrau de 3,3 V em PROG_EN (pulso ao ligar), chave GRAVAR ligada
+.model NM NMOS(LEVEL=1 VTO=0.9 KP=0.5 LAMBDA=0.01 CGSO=1e-6 CGDO=5e-7 IS=1e-14)
+.model PM PMOS(LEVEL=1 VTO=-2.0 KP=1.0 LAMBDA=0.01 CGSO=1e-6 CGDO=5e-7 IS=1e-14)
+.model PL PMOS(LEVEL=1 VTO=-0.9 KP=10 LAMBDA=0.01 IS=1e-14)
+.model DR D(IS=1e-9 RS=0.05 N=1.7)
+.model DS D(IS=1e-6 RS=0.05 N=1.05)
+.model SW SW(VT=0.5 VH=0.01 RON=20 ROFF=1G)
+V33 v33 0 3.3
+Vp pe 0 PWL(0 0 30m 0)
+Rp x pe2 50
+C1 pe2 ac 100n
+D1 0 ac DS
+D2 ac dc DS
+C2 dc 0 1u
+R1 dc 0 100k
+Rsw dc arm 0.1
+R2 arm 0 10k
+Rin arm 0 150k
+Vq x 0 PWL(0 0 1m 0 1.001m 3.3)
+.tran 5u 20m
+.measure tran arm_max MAX v(arm)
+.end
