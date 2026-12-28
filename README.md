@@ -23,7 +23,12 @@ I'm Maycon, owner of a 1998 XJ 4.0 in Blumenau, Brazil. I made this project with
 
 ## What it looks like
 
-<!--APP-->
+### App
+
+![Three app screens: dashboard, check-up with possible faults, and trip analysis](docs/imagens/app-screens-simulated.png)
+
+*Real screens of app 1.8.0, with simulated data: dashboard, check-up and trip analysis. No vehicle was read. This simulation uses our board; a common adapter shows less, without oil pressure or fuel level. The "(?)" marks readings not yet confirmed on a vehicle.*
+
 ### Windows program
 
 ![Windows program showing engine speed, speed, coolant temperature and battery](docs/imagens/windows-program-simulated.png)

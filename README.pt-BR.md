@@ -23,7 +23,12 @@ Sou o Maycon, dono de uma XJ 1998 4.0 em Blumenau, SC. Fiz este projeto com a aj
 
 ## Como é
 
-<!--APP-->
+### App
+
+![Três telas do app: painel, check-up com possíveis falhas e análise de viagem](docs/imagens/telas-do-app-simuladas.png)
+
+*Telas reais do app 1.8.0, com dados simulados: painel, check-up e análise de viagem. Nenhum carro foi lido. Esta simulação usa a nossa placa; um leitor comum mostra menos, sem pressão do óleo nem nível do tanque. O "(?)" marca leituras ainda não confirmadas no carro.*
+
 ### Programa para Windows
 
 ![Programa para Windows mostrando rotação, velocidade, temperatura e bateria](docs/imagens/programa-windows-simulado.png)

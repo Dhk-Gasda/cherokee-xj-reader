@@ -2,6 +2,10 @@
 
 The app is in English and Portuguese. It opens in Portuguese on phones set to Portuguese and in English on all others. To change it, use **Idioma · Language** in the **Car** tab. For metric or imperial, use **Units** in the same tab; until you choose, they follow the phone's country. The app calls the adapter "reader".
 
+![Three app screens: dashboard, check-up with possible faults, and trip analysis](../imagens/app-screens-simulated.png)
+
+*Real screens of app 1.8.0, with simulated data: dashboard, check-up and trip analysis. No vehicle was read. This simulation uses our board; a common adapter shows less, without oil pressure or fuel level. The "(?)" marks readings not yet confirmed on a vehicle.*
+
 ## What you need
 
 - A phone with **Android 8** or newer.

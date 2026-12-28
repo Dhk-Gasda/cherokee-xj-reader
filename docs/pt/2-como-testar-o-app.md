@@ -2,6 +2,10 @@
 
 O app tem português e inglês e segue o idioma do celular. Para trocar, use **Idioma · Language** na aba **Carro**. Na mesma aba, **Unidades** troca entre métrico e imperial; sem escolha, segue o país do celular.
 
+![Três telas do app: painel, check-up com possíveis falhas e análise de viagem](../imagens/telas-do-app-simuladas.png)
+
+*Telas reais do app 1.8.0, com dados simulados: painel, check-up e análise de viagem. Nenhum carro foi lido. Esta simulação usa a nossa placa; um leitor comum mostra menos, sem pressão do óleo nem nível do tanque. O "(?)" marca leituras ainda não confirmadas no carro.*
+
 ## O que precisa
 
 - Celular com **Android 8** ou mais novo.
