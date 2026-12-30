@@ -24,7 +24,7 @@ A common adapter reads standard OBD2. The board also listens to the CCD network,
 
 The board has parts that generate the voltages used to program Chrysler modules. They are for a future feature. On the vehicle, one of these voltages at the wrong time can burn the engine module.
 
-That is why there are interlocks: a physical switch, a signal the firmware must keep alive and a power cutoff. **The interlocks have only been calculated and simulated.** The current firmware has no command that turns these voltages on. Programming is not part of this public test.
+That is why there are interlocks: a physical switch, a signal the firmware must keep alive and a power cutoff. **The interlocks have only been calculated and simulated.** The current firmware has no command that turns these voltages on. Programming is not part of this public test. The rules for when it exists are in the [reviewer's guide](technical/board-review-guide.md#before-programming-the-engine-module).
 
 ## For reviewers
 

@@ -122,6 +122,16 @@ Usar fonte com limite de corrente. Parar se algum valor sair da faixa.
 11. **Uma hora ligada em 14,4 V:** medir a temperatura de U1, U2, U3 e L1. Com a gravação ligada, também U4, U5, U6, L2 e L3.
 12. **Primeira vez no carro:** só escutar a CCD, com a chave GRAVAR desligada e a linha comparada com um osciloscópio antes e depois de ligar a placa. No teste do OBD, o programa (0.1.2 em diante) usa só a linha K. Se o motor não responder, confirmar primeiro onde o pino 15 está ligado neste carro; só então compilar com a opção `LEITOR_LINHA_L`, que usa também a linha L.
 
+## Antes de gravar no módulo do motor
+
+**Hoje não existe programa para isso: não tente gravar nenhum módulo.** Estas são as regras do projeto para quando a gravação existir. Elas se somam às anteriores: chave GRAVAR ligada, motor desligado, cópia do original guardada e, na primeira vez, um módulo reserva.
+
+1. **Módulo reserva compatível:** comparar com o módulo do carro o código da peça e também a versão do programa gravado nele. Peça igual pode ter programa diferente ou já alterado.
+2. **Tensão:** usar fonte firme, ligada durante todo o processo. Quem confere é a medida da própria placa, antes e durante a gravação, e não uma resposta da pessoa. Fora do limite, a placa não começa, e nenhuma tela oferece pular essa conferência. O limite ainda será definido na bancada; o aviso atual de 9 V não serve para isso.
+3. **Cópia:** fazer duas leituras completas e só continuar se forem idênticas. Guardar o original antes de apagar qualquer coisa.
+4. **Conferência:** verificar cada bloco depois de gravar e, no fim, reler tudo e comparar com o arquivo enviado.
+5. **Falhas simuladas no módulo reserva, antes da primeira gravação de verdade:** resposta perdida, demora na resposta e comunicação interrompida. Registrar o resultado.
+
 ## O que o revisor deve devolver
 
 - Lista de erros e mudanças, com o motivo.

@@ -24,7 +24,7 @@ Um leitor comum lê o OBD2 padrão. A placa também ouve a rede CCD, de onde dev
 
 A placa tem peças que geram as tensões usadas para gravar módulos da Chrysler. É para uma função futura. No carro, uma tensão dessas na hora errada pode queimar o módulo do motor.
 
-Por isso há travas: uma chave física, um sinal que o programa precisa manter vivo e um corte de energia. **As travas foram só calculadas e simuladas.** O programa atual não tem nenhum comando que ligue essas tensões. A gravação não faz parte deste teste público.
+Por isso há travas: uma chave física, um sinal que o programa precisa manter vivo e um corte de energia. **As travas foram só calculadas e simuladas.** O programa atual não tem nenhum comando que ligue essas tensões. A gravação não faz parte deste teste público. As regras para quando ela existir estão no [roteiro](../../placa-0.2/roteiro-revisao-e-bancada.md#antes-de-gravar-no-módulo-do-motor).
 
 ## Para revisar
 

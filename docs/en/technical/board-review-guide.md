@@ -122,6 +122,16 @@ Use a supply with a current limit. Stop if any value leaves its range.
 11. **One hour on at 14.4 V:** measure the temperature of U1, U2, U3 and L1. With programming on, also U4, U5, U6, L2 and L3.
 12. **First time on the vehicle:** only listen to the CCD, with the GRAVAR switch off and the line compared on an oscilloscope before and after connecting the board. In the OBD test, the firmware (0.1.2 onward) uses only the K line. If the engine module does not respond, first confirm where pin 15 is connected on this vehicle; only then build with the `LEITOR_LINHA_L` option, which also uses the L line.
 
+## Before programming the engine module
+
+**There is no software for this today: do not try to program any module.** These are the project's rules for when programming exists. They add to the earlier ones: GRAVAR (program) switch on, engine off, a copy of the original saved and, the first time, a spare module.
+
+1. **Matching spare module:** compare both the part number and the version of the software stored in it with the vehicle's module. The same part may hold different or already modified software.
+2. **Voltage:** use a stable power supply, connected during the whole process. The board's own measurement does the check, before and during programming, not an answer from the person. Outside the limit, the board does not start, and no screen offers to skip this check. The limit will still be set on the bench; the current 9 V warning is not suitable for this.
+3. **Copy:** make two full reads and continue only if they are identical. Save the original before erasing anything.
+4. **Verification:** check each block after writing it and, at the end, read everything back and compare it with the file that was sent.
+5. **Simulated failures on the spare module, before the first real programming:** lost reply, slow reply and interrupted communication. Record the result.
+
 ## What the reviewer should return
 
 - A list of errors and changes, with the reason.
