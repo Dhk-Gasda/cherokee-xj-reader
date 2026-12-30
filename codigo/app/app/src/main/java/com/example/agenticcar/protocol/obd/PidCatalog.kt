@@ -230,6 +230,10 @@ object PidCatalog {
 
     fun signalsOf(pid: Int): List<SignalDef> = pids[pid]?.signals ?: listOf(rawSignal(pid))
 
+    /** Changes along the trip and has a known meaning: what goes in the CSV and in the charts. */
+    fun inTripTable(signalId: Int): Boolean =
+        signal(signalId) != null && tierOf(signalId) != PollTier.STATIC && (signalId < RAW_ID_BASE || signalId >= ID_GPS_LATITUDE)
+
     fun tierOf(signalId: Int): PollTier = when {
         signalId == ADAPTER_VOLTAGE_ID -> PollTier.MEDIUM
         signalId in ID_GPS_LATITUDE..ID_ROAD_GRADE -> PollTier.MEDIUM

@@ -8,9 +8,15 @@ import com.example.agenticcar.data.db.OdometerEntity
 import com.example.agenticcar.data.db.ServiceEntity
 import com.example.agenticcar.data.db.TripEntity
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.File
 import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -41,6 +47,8 @@ class DiaryRepository @Inject constructor(
     @ApplicationContext context: Context,
 ) {
     private val prefs = context.getSharedPreferences("diary", Context.MODE_PRIVATE)
+    private val copy = DiaryCopy(File(context.filesDir, "diario"))
+    private val one = Mutex()
 
     private val log = combine(dao.services(), dao.fuelings(), dao.odometer(), ::Triple)
 
@@ -49,30 +57,58 @@ class DiaryRepository @Inject constructor(
             build(items, services, fuelings, readings, carTrips, recent, LocalDate.now())
         }.onStart { seedOnce() }
 
-    /** Suggestions without intervals: those must come from the car's service manual, not from this app. */
-    private suspend fun seedOnce() {
-        if (prefs.getBoolean(KEY_SEEDED, false)) return
-        if (dao.itemCount() == 0) dao.insertItems(SUGGESTED_ITEMS.map { MaintenanceItemEntity(name = it) })
-        prefs.edit().putBoolean(KEY_SEEDED, true).apply()
+    /**
+     * Before anything else touches the diary: on a new phone, bring back the copy that came with Android's
+     * backup; on a first start, suggest items. Those have no intervals, which must come from the car's
+     * service manual, not from this app.
+     */
+    private suspend fun seedOnce() = one.withLock {
+        if (!prefs.getBoolean(KEY_SEEDED, false)) {
+            if (content().isEmpty) {
+                val saved = withContext(Dispatchers.IO) { copy.read() }?.takeUnless { it.isEmpty }
+                if (saved != null) dao.insertDiary(saved.items, saved.services, saved.fuelings, saved.readings)
+                else dao.insertItems(SUGGESTED_ITEMS.map { MaintenanceItemEntity(name = it) })
+            }
+            prefs.edit().putBoolean(KEY_SEEDED, true).apply()
+            saveCopy()
+        } else if (!copy.exists) {
+            saveCopy()
+        }
+    }
+
+    private suspend fun content() = DiaryContent(dao.items().first(), dao.services().first(), dao.fuelings().first(), dao.odometer().first())
+
+    /** The diary itself is already safe in the database, so a full disk here must not stop anything. */
+    private suspend fun saveCopy() {
+        val now = content()
+        withContext(Dispatchers.IO) { runCatching { copy.write(now) } }
+    }
+
+    private suspend fun change(block: suspend () -> Unit) {
+        seedOnce()
+        one.withLock {
+            block()
+            saveCopy()
+        }
     }
 
     suspend fun addItem(name: String, intervalKm: Int?, intervalMonths: Int?) =
-        dao.insertItems(listOf(MaintenanceItemEntity(name = name, intervalKm = intervalKm, intervalMonths = intervalMonths)))
+        change { dao.insertItems(listOf(MaintenanceItemEntity(name = name, intervalKm = intervalKm, intervalMonths = intervalMonths))) }
 
-    suspend fun updateItem(item: MaintenanceItemEntity) = dao.updateItem(item)
+    suspend fun updateItem(item: MaintenanceItemEntity) = change { dao.updateItem(item) }
 
     /** Work already logged for the item stays in the history. */
-    suspend fun deleteItem(item: MaintenanceItemEntity) = dao.deleteItem(item)
+    suspend fun deleteItem(item: MaintenanceItemEntity) = change { dao.deleteItem(item) }
 
-    suspend fun addService(service: ServiceEntity) = dao.insertService(service)
+    suspend fun addService(service: ServiceEntity) = change { dao.insertService(service) }
 
-    suspend fun deleteService(service: ServiceEntity) = dao.deleteService(service)
+    suspend fun deleteService(service: ServiceEntity) = change { dao.deleteService(service) }
 
-    suspend fun addFueling(fueling: FuelingEntity) = dao.insertFueling(fueling)
+    suspend fun addFueling(fueling: FuelingEntity) = change { dao.insertFueling(fueling) }
 
-    suspend fun deleteFueling(fueling: FuelingEntity) = dao.deleteFueling(fueling)
+    suspend fun deleteFueling(fueling: FuelingEntity) = change { dao.deleteFueling(fueling) }
 
-    suspend fun setOdometer(km: Double) = dao.insertOdometer(OdometerEntity(t = System.currentTimeMillis(), km = km))
+    suspend fun setOdometer(km: Double) = change { dao.insertOdometer(OdometerEntity(t = System.currentTimeMillis(), km = km)) }
 
     companion object {
         private const val KEY_SEEDED = "seeded"

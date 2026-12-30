@@ -1,4 +1,4 @@
-CHEROKEE XJ ON THE COMPUTER, version 0.3.1
+CHEROKEE XJ ON THE COMPUTER, version 0.3.2
 
 Instruções em português: LEIA-ME.txt
 

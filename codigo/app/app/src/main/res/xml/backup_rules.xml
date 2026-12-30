@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 11 and older. The access codes of the link to Claude never leave the phone. -->
+<!--
+  Android 8. Newer versions use xml-v28 (9 to 11) and data_extraction_rules.xml (12 on).
+  This version cannot tell the cloud from a direct transfer, so what holds places visited stays out of both:
+  the trips, the record of the car's network, and the settings that only make sense next to them.
+  The diary goes in its own copy (DiaryCopy). The access codes of the link to Claude never leave the phone.
+-->
 <full-backup-content>
+    <exclude domain="database" path="." />
+    <exclude domain="file" path="rede" />
+    <exclude domain="sharedpref" path="board_trips.xml" />
+    <exclude domain="sharedpref" path="checkup.xml" />
+    <exclude domain="sharedpref" path="diary.xml" />
     <exclude domain="sharedpref" path="mcp_auth.xml" />
 </full-backup-content>

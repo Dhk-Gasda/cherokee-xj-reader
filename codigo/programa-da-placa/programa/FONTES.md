@@ -14,7 +14,10 @@ Programa novo. O código-fonte do Chrysler Scanner não foi aberto, copiado nem 
 
 ## O que falta descobrir
 
-1. **SCI na XJ 98.** A 4.0 usa outro módulo, o JTEC. Não achei documento que diga se os comandos do SBEC3 valem nele, nem os tempos entre bytes. O app 1.5.0 em diante usa esses comandos e só mostra os valores se água e bateria baterem com a leitura comum. A confirmar no carro.
+1. **SCI na XJ 98.** A 4.0 usa outro módulo, o JTEC. Busca refeita em 2026-12-30:
+   - Um registro publicado de uma Cherokee XJ com JTEC ([conversa 11 do Chrysler Scanner](https://github.com/laszlodaniel/ChryslerScanner/discussions/11)) mostra o módulo respondendo na configuração A, a 7812,5 bits/s, repetindo o pedido e juntando o valor, sem soma (`28 00 00` recebe `28 00 00 67`). É a mesma forma que este programa usa. Os números em volta (`3D 00 ... `) são do aparelho deles, por interpretação nossa.
+   - Uma [análise do programa de um JTEC de 1997](https://jtec-manual.viperecu.com/) (Dodge Viper V10, feita com IA, sem conferência independente) diz que ele atende a linha SCI e o pedido `2A`. A seção 8-7, com a lista de comandos, ainda não foi lida.
+   - **Continua sem confirmação:** se `10`, `11`, `14` e `2E` significam o mesmo no JTEC, as contas de cada valor e os tempos entre bytes. Nada mudou no programa. O app só mostra os valores se água e bateria baterem com a leitura comum. A confirmar no carro.
 2. **SCI em 62500 bits/s.** Exige um comando que muda o modo do módulo (`12`). Fica recusada até haver teste no carro.
 3. **Bytes-chave da XJ 98.** O programa aceita 08 08 e 94 94, os da ISO 9141-2.
 4. **Silêncio da CCD no ESP32-S3.** O chip fecha a mensagem com cerca de 11 bits de silêncio. Entre duas mensagens há pelo menos 12. Se elas se juntarem mesmo assim, o programa separa pela soma.

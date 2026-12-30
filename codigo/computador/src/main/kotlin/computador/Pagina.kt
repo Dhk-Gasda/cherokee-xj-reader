@@ -12,7 +12,6 @@ import com.example.agenticcar.data.recording.BoardTripImporter
 import com.example.agenticcar.diary.Csv
 import com.example.agenticcar.protocol.mcp.TelemetryQueries
 import com.example.agenticcar.protocol.obd.PidCatalog
-import com.example.agenticcar.protocol.obd.PollTier
 import com.example.agenticcar.service.SimScenario
 import com.example.agenticcar.ui.alerts.message
 import com.example.agenticcar.text.Language
@@ -339,7 +338,7 @@ class Pagina(private val programa: Programa, private val aoEncerrar: () -> Unit,
     /** O que muda ao longo da viagem e tem significado conhecido, como no CSV do app. */
     private suspend fun sinaisDe(v: TripEntity): List<Int> {
         val gravados = programa.dao.tripStats(v.id).map { it.signalId }
-        return gravados.filter { PidCatalog.signal(it) != null && PidCatalog.tierOf(it) != PollTier.STATIC && it < PidCatalog.RAW_ID_BASE || it >= PidCatalog.ID_GPS_LATITUDE }
+        return gravados.filter(PidCatalog::inTripTable)
     }
 
     private suspend fun serie(q: Map<String, String>): JsonObject {

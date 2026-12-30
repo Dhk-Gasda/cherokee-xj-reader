@@ -95,7 +95,10 @@ New program. The Chrysler Scanner source code was not opened, copied or translat
 
 ## What remains to be found out
 
-1. **SCI on the 1998 XJ.** The 4.0 uses another module, the JTEC. We found no document saying whether the SBEC3 commands work on it, nor the timing between bytes. App 1.5.0 onward uses these commands and only shows the values if coolant and battery match the standard reading. To be confirmed on the vehicle.
+1. **SCI on the 1998 XJ.** The 4.0 uses another module, the JTEC. We searched again on 2026-12-30:
+   - A published log of a Cherokee XJ with a JTEC ([Chrysler Scanner discussion 11](https://github.com/laszlodaniel/ChryslerScanner/discussions/11)) shows the module answering in configuration A, at 7812.5 bits/s, repeating the request and adding the value, with no checksum (`28 00 00` gets `28 00 00 67`). This firmware uses the same form. We read the surrounding numbers (`3D 00 ...`) as coming from their device; that is our interpretation.
+   - An [analysis of the software of a 1997 JTEC](https://jtec-manual.viperecu.com/) (Dodge Viper V10, made with AI, with no independent check) says it handles the SCI line and request `2A`. We have not read section 8-7, which lists the commands.
+   - **Still unconfirmed:** whether `10`, `11`, `14` and `2E` mean the same on the JTEC, the formula of each value and the timing between bytes. The firmware has not changed. The app only shows the values if coolant temperature and battery match the standard reading. To be confirmed on the vehicle.
 2. **SCI at 62500 bits/s.** It requires a command that changes the module's mode (`12`). It stays refused until there is a test on the vehicle.
 3. **Key bytes of the 1998 XJ.** The firmware accepts 08 08 and 94 94, those of ISO 9141-2.
 4. **CCD silence on the ESP32-S3.** The chip closes a message after about 11 bits of silence. Between two messages there are at least 12. If they still merge, the firmware separates them by checksum.

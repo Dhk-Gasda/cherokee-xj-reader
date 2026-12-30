@@ -51,6 +51,7 @@ não geram alarme.
 - **Atualizar a placa pelo celular, a partir da 1.8.0 (placa com programa 0.1.7):** o app traz o programa da placa e o envia por Bluetooth, com o motor
   desligado, depois de um toque no botão BOOT. Se o novo não funcionar, a placa volta sozinha ao anterior. Só rodou em simulação.
 - **Na 1.8.1:** uma resposta estragada do leitor não vira mais tensão de bateria absurda (como 97 V) nem aviso falso de carga alta no check-up.
+- **Na 1.8.2:** as viagens, que guardam os lugares por onde o carro passou, não vão mais para o backup do Android na nuvem. O diário de manutenção e os ajustes continuam indo, o diário numa cópia só dele. Na passagem direta de um celular para outro vai tudo no Android 9 ou mais novo, quando a ferramenta usada segue as regras do Android; no Android 8 as viagens não passam. A planilha da viagem não traz mais uma coluna de números sem significado.
 - Para ver sem a placa: na aba Carro, ligue "Modo de teste" e escolha "Placa própria simulada".
 
 ## Limites conhecidos

@@ -10,7 +10,6 @@ import com.example.agenticcar.data.db.TripEntity
 import com.example.agenticcar.data.recording.BlockCodec.Point
 import com.example.agenticcar.protocol.mcp.TelemetryQueries
 import com.example.agenticcar.protocol.obd.PidCatalog
-import com.example.agenticcar.protocol.obd.PollTier
 import com.example.agenticcar.service.board.RawBusLog
 import com.example.agenticcar.ui.board.SignalStyle
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -36,7 +35,7 @@ class CarExporter @Inject constructor(
     suspend fun trip(trip: TripEntity): Intent = withContext(Dispatchers.IO) {
         val end = queries.tripEndMs(trip)
         val ids = trip.signalIds.split(',').mapNotNull { it.toIntOrNull() }
-            .filter { PidCatalog.tierOf(it) != PollTier.STATIC && it < PidCatalog.RAW_ID_BASE || it >= PidCatalog.ID_GPS_LATITUDE }
+            .filter(PidCatalog::inTripTable)
         val series = queries.series(trip.id, ids, 0, end + 1)
         val prefix = if (trip.simulated) tr("simulada") else tr("viagem")
         share("${prefix}_${local(trip.id, "yyyy-MM-dd_HHmm")}.csv") { out -> writeTrip(out, trip.id, end, series) }

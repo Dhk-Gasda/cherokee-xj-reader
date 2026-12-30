@@ -4,7 +4,7 @@ plugins {
     application
 }
 
-version = "0.3.1"
+version = "0.3.2"
 
 // Quase toda a lógica é a do app Android: os arquivos vêm de lá a cada compilação.
 val codigoDoApp = file("../app/app/src/main/java")
@@ -15,7 +15,7 @@ val doApp = listOf(
     "data/TelemetryState.kt", "data/VehicleSettings.kt",
     "data/db/TelemetryDao.kt", "data/db/TelemetryEntities.kt", "data/db/DiaryDao.kt", "data/db/DiaryEntities.kt",
     "data/recording/**", "data/location/GradeEstimator.kt",
-    "diary/Csv.kt", "diary/DiaryRepository.kt", "diary/DiaryMath.kt",
+    "diary/Csv.kt", "diary/DiaryRepository.kt", "diary/DiaryCopy.kt", "diary/DiaryMath.kt",
     "service/ObdSession.kt", "service/BusSource.kt", "service/ModuleSource.kt", "service/TripSource.kt",
     "service/Elm327Link.kt", "service/SimulatedCherokeeLink.kt",
     "service/board/BoardLink.kt", "service/board/BoardTransport.kt", "service/board/RawBusLog.kt",

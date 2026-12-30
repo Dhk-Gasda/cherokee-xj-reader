@@ -16,7 +16,7 @@ O app tem português e inglês e segue o idioma do celular. Para trocar, use **I
 
 ## 1. Conheça sem o carro
 
-1. No celular, abra `instalar/cherokee-xj-1.8.1.apk`. O Android vai pedir permissão para instalar um app de fora da loja.
+1. No celular, abra `instalar/cherokee-xj-1.8.2.apk`. O Android vai pedir permissão para instalar um app de fora da loja.
 2. Na aba **Carro**, ligue **Modo de teste**, perto do fim da tela.
 3. Na lista de leitores, escolha **Cherokee simulada** e toque em **Conectar**.
 4. Passeie pelas abas. Os números são inventados.
@@ -78,7 +78,7 @@ O que ficou confuso ou o que você mudaria:
 
 ## Antes de mandar um arquivo ou uma foto
 
-- As viagens guardam **por onde você passou**.
+- As viagens guardam **por onde você passou**. Desde a 1.8.2, elas ficam fora do backup do Android na nuvem. Se você usou uma versão mais antiga, atualize.
 - O app pode mostrar o **número do chassi**, e o registro da rede pode guardá-lo.
 - Não publique isso em grupo ou fórum. Uma foto da tela sem o chassi costuma bastar.
 - Deixe **Acesso pela internet** desligado durante os testes.

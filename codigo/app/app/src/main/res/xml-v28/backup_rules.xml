@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 9 to 11. With an include, only what is listed goes: a new settings file has to be added here.
+  The ones with requireFlags go only from phone to phone, never to the cloud.
+  mcp_auth.xml (the access codes of the link to Claude) is left out on purpose: it never leaves the phone.
+-->
+<full-backup-content>
+    <include domain="file" path="diario" />
+    <include domain="sharedpref" path="alerts.xml" />
+    <include domain="sharedpref" path="appearance.xml" />
+    <include domain="sharedpref" path="board_layouts.xml" />
+    <include domain="sharedpref" path="developer.xml" />
+    <include domain="sharedpref" path="language.xml" />
+    <include domain="sharedpref" path="units.xml" />
+    <include domain="sharedpref" path="vehicle.xml" />
+    <include domain="database" path="." requireFlags="deviceToDeviceTransfer" />
+    <include domain="file" path="rede" requireFlags="deviceToDeviceTransfer" />
+    <include domain="sharedpref" path="board_trips.xml" requireFlags="deviceToDeviceTransfer" />
+    <include domain="sharedpref" path="checkup.xml" requireFlags="deviceToDeviceTransfer" />
+    <include domain="sharedpref" path="diary.xml" requireFlags="deviceToDeviceTransfer" />
+</full-backup-content>
