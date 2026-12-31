@@ -51,7 +51,10 @@ Since 1.9.0, the app compares two trips. Record one before the repair and anothe
 - **To try it without the vehicle:** with **Test mode** on, record one trip with **Own board, simulated, weak with the pedal down** and another with **Own board, simulated, after the repair**.
 - **What it is worth:** it has only been tested with simulated trips. The result is a clue, not a diagnosis.
 
-<!--CMP-->
+![Two comparison screens: one trip that got worse and one that got better](../imagens/comparison-simulated.png)
+
+*Real screens of app 1.9.0, with simulated trips. No vehicle was read.*
+
 ## 4. Remove the adapter
 
 When you finish, unplug the adapter. The port is always powered, and the adapter can drain the battery of a parked vehicle.
