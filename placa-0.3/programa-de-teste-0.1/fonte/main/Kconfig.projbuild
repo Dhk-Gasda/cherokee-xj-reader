@@ -1,0 +1,7 @@
+menu "Teste de bancada"
+    config TESTE_SIMULADO
+        bool "Versão para o chip simulado (QEMU)"
+        default n
+        help
+            Conversa pela UART0 no lugar da USB, com medidas e chave inventadas. Não gravar na placa.
+endmenu

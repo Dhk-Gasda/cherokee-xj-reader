@@ -1,0 +1,21 @@
+* Receptor CCD: em que diferenca (CCD+ menos CCD-) a saida muda
+V5 v5 0 5
+V33 v33 0 3.3
+Vcm cm 0 2.5
+Vd d 0 PWL(0 -0.05 10m 0.2 20m -0.05)
+Ep p cm d 0 0.5
+Em m cm d 0 -0.5
+R19 m inp 100k
+R20 p inm 100k
+C20 inp inm 47p
+R21 v5 inp 4.3Meg
+R22 rx inp 10Meg
+R23 v33 rx 4.7k
+Bout rx0 0 V= V(inp)>V(inm) ? 1 : 0
+S1 rx 0 rx0n 0 SW
+Bn rx0n 0 V= V(inp)>V(inm) ? 0 : 1
+.model SW SW(VT=0.5 VH=0.01 RON=20 ROFF=1G)
+.tran 1u 20m
+.measure tran sobe FIND V(d) WHEN V(rx)=1.6 FALL=1
+.measure tran desce FIND V(d) WHEN V(rx)=1.6 RISE=1
+.end

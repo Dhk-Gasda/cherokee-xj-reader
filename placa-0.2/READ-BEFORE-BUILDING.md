@@ -38,8 +38,8 @@ Flash version **0.1.7** over USB from the start: the complete file is in `codigo
 None of this was measured. It comes from calculation and simulation.
 
 - **C28:** use 47 pF, 50 V, 0603 (the same part as C35) instead of the 22 pF in the parts list. In simulation with heavy noise, the CCD receiver read 713 of 720 messages, against 657 with 22 pF.
-- **Known fault: programming voltage reaches the other SCI pins.** In simulation, with 12 V or 20 V on one SCI pin, the 5 V pull-up resistors (R49, R52, R55 and R58) carry up to about 12 V to the other SCI pins. It takes the GRAVAR switch on and programming software, which does not exist yet. It does not affect reading. For version 0.3 we propose a 5.6 V zener between the PU5 net and GND, already simulated. Board 0.2 has no place for it, so do not use 0.2 for programming.
-- **Pulse at power-up:** the 5 V rises before the 3.3 V, and the board may send a pulse on the CCD network. Measure it with an oscilloscope on the bench before going to the vehicle.
+- **Known fault: programming voltage reaches the other SCI pins.** In simulation, with 12 V or 20 V on one SCI pin, the 5 V pull-up resistors (R49, R52, R55 and R58) carry about 12 to 14 V to the other SCI pins. It takes the GRAVAR switch on and programming software, which does not exist yet. It does not affect reading. [Version 0.3](../placa-0.3/READ-FIRST.md) fixes this, in simulation, with one diode per pin and a 5.6 V zener. Board 0.2 has no place for them, so do not use 0.2 for programming.
+- **Pulse at power-up:** the 5 V rises before the 3.3 V, and in simulation the board sends a pulse of about 0.6 V on the CCD network. Measure it with an oscilloscope on the bench before going to the vehicle.
 - **Alternator surge:** the input protector was neither tested nor simulated.
 - **PCI network:** leave its 14 parts out. They are not in the parts list.
 - **Assembly:** check the rotation of the parts in the factory's preview.
@@ -85,8 +85,8 @@ Grave já a versão **0.1.7** pela USB: o arquivo completo está em `codigo/prog
 Nada disto foi medido. Vem de conta e simulação.
 
 - **C28:** use 47 pF, 50 V, 0603 (a mesma peça do C35) no lugar dos 22 pF da lista. Na simulação com ruído alto, o receptor da CCD leu 713 de 720 mensagens, contra 657 com 22 pF.
-- **Defeito conhecido: a tensão de gravação chega aos outros pinos SCI.** Na simulação, com 12 V ou 20 V em um pino SCI, os resistores de 5 V (R49, R52, R55 e R58) levam até cerca de 12 V aos outros pinos SCI. Só acontece com a chave GRAVAR ligada e um programa de gravação, que ainda não existe. Não atrapalha a leitura. Para a versão 0.3, a proposta é um zener de 5,6 V entre a rede PU5 e o GND, já simulado. A placa 0.2 não tem lugar para ele, então não use a 0.2 para gravar.
-- **Pulso ao ligar:** os 5 V sobem antes dos 3,3 V, e a placa pode soltar um pulso na rede CCD. Meça com osciloscópio na bancada antes de ir para o carro.
+- **Defeito conhecido: a tensão de gravação chega aos outros pinos SCI.** Na simulação, com 12 V ou 20 V em um pino SCI, os resistores de 5 V (R49, R52, R55 e R58) levam cerca de 12 a 14 V aos outros pinos SCI. Só acontece com a chave GRAVAR ligada e um programa de gravação, que ainda não existe. Não atrapalha a leitura. A [versão 0.3](../placa-0.3/READ-FIRST.md#leia-antes-placa-03) corrige isso, na simulação, com um diodo por pino e um zener de 5,6 V. A placa 0.2 não tem lugar para eles, então não use a 0.2 para gravar.
+- **Pulso ao ligar:** os 5 V sobem antes dos 3,3 V e, na simulação, a placa solta um pulso de cerca de 0,6 V na rede CCD. Meça com osciloscópio na bancada antes de ir para o carro.
 - **Pico do alternador:** o protetor de entrada não foi testado nem simulado.
 - **Rede PCI:** não monte as 14 peças dela. Elas não estão na lista.
 - **Montagem:** confira a rotação das peças na prévia da fábrica.

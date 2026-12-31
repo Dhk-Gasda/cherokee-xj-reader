@@ -1,0 +1,74 @@
+ok    nenhuma rede com um terminal só
+ok    HV12_6 fica desligado sem o programa (resistor para GND)
+ok    HV20_6 fica desligado sem o programa (resistor para GND)
+ok    HV12_9 fica desligado sem o programa (resistor para GND)
+ok    HV20_9 fica desligado sem o programa (resistor para GND)
+ok    HV12_12 fica desligado sem o programa (resistor para GND)
+ok    HV20_12 fica desligado sem o programa (resistor para GND)
+ok    HV12_14 fica desligado sem o programa (resistor para GND)
+ok    HV20_14 fica desligado sem o programa (resistor para GND)
+ok    ARM fica desligado sem o programa (resistor para GND)
+ok    ARM_DC fica desligado sem o programa (resistor para GND)
+ok    K_TX fica desligado sem o programa (resistor para GND)
+ok    L_TX fica desligado sem o programa (resistor para GND)
+ok    K_PU fica desligado sem o programa (resistor para GND)
+ok    L_PU fica desligado sem o programa (resistor para GND)
+ok    PU5_EN fica desligado sem o programa (resistor para GND)
+ok    os 8 comandos de 12 V e 20 V passam pela trava PROG_RTN
+ok    PROG_RTN só sai pelo transistor do ARM [('Q12', 'D2')]
+ok    ARM só vem da chave física GRAVAR
+ok    PROG_EN chega à trava só por um capacitor: pino parado não arma
+ok    ARM_DC só é carregado pela bomba
+ok    os trilhos de 12 V e 20 V só recebem energia por U6, comandado pelo ARM
+ok    nenhum trilho de gravação toca outra rede por uma peça só []
+ok    limite de corrente da gravação = 0.51 A
+ok    IO46, IO45 e IO3 em nível baixo na partida
+ok    IO18 só lê a chave, por resistores altos
+ok    mesmo com IO18 em nível alto, ARM fica em 0.23 V com a chave desligada
+ok    o resistor de 5 V do pino 6 só recebe energia por um diodo próprio
+ok    o resistor de 5 V do pino 9 só recebe energia por um diodo próprio
+ok    o resistor de 5 V do pino 12 só recebe energia por um diodo próprio
+ok    o resistor de 5 V do pino 14 só recebe energia por um diodo próprio
+ok    PU5 só alimenta diodos e tem o zener de 5,6 V
+ok    74AHCT1G32: envio da CCD com a trava CCD_OFF
+ok    74AHCT1G02: envio da CCD com a trava CCD_OFF
+ok    envio da CCD travado em repouso
+ok    CCD_OFF só desce com a chave GRAVAR e os 3,3 V firmes, em série
+ok    V33_OK só depende do supervisor, não do programa
+ok    C28 = 47 pF
+ok    duas medidas da bateria, direto no pino 16
+ok    medidas em IO4 e IO15, referência em IO16
+ok    Q1: o carro não alimenta +12V por dentro do transistor
+ok    Q2: o carro não alimenta +5V por dentro do transistor
+ok    Q8: o carro não alimenta +5V por dentro do transistor
+ok    Q11: o carro não alimenta +12V por dentro do transistor
+ok    Q13: o carro não alimenta +12V por dentro do transistor
+ok    Q15: o carro não alimenta VBB por dentro do transistor
+ok    Q16: o carro não alimenta VPP por dentro do transistor
+ok    Q18: o carro não alimenta VBB por dentro do transistor
+ok    Q19: o carro não alimenta VPP por dentro do transistor
+ok    Q21: o carro não alimenta VBB por dentro do transistor
+ok    Q22: o carro não alimenta VPP por dentro do transistor
+ok    Q24: o carro não alimenta VBB por dentro do transistor
+ok    Q25: o carro não alimenta VPP por dentro do transistor
+ok    linha K: 500 ohms para a bateria, com chave e diodo
+ok    linha L: 500 ohms para a bateria, com chave e diodo
+ok    proteção de 24 V em CCD_P
+ok    proteção de 24 V em CCD_M
+ok    proteção de 24 V em OBD7
+ok    proteção de 24 V em OBD15
+ok    proteção de 24 V em OBD6
+ok    proteção de 24 V em OBD9
+ok    proteção de 24 V em OBD12
+ok    proteção de 24 V em OBD14
+ok    protetor de pico do alternador antes do fusível
+ok    +6V = 6.36 V
+ok    VBB = 12.85 V
+ok    VPP = 20.61 V
+ok    esquema igual ao circuito (674 terminais)
+ok    placa igual ao circuito
+ok    ligações faltando na placa: 0
+ok    a antena do ESP32 fica inteira para fora da placa, sem cobre embaixo
+nota  trechos de BATT_IN com menos de 1 mm e mais de 3 mm: 2
+
+Resultado: tudo certo

@@ -1,6 +1,6 @@
 # A placa
 
-**É um projeto experimental que ninguém montou ainda. Pode fabricar e testar, por sua conta e risco.** [Leia isto antes](../../placa-0.2/READ-BEFORE-BUILDING.md#leia-antes-de-montar-a-placa-02): ela não passou por revisão de um técnico, e um defeito pode danificar o carro. Uma versão menor, a 0.3, está planejada.
+**É um projeto experimental que ninguém montou ainda. Pode fabricar e testar, por sua conta e risco.** [Leia isto antes](../../placa-0.2/READ-BEFORE-BUILDING.md#leia-antes-de-montar-a-placa-02): ela não passou por revisão de um técnico, e um defeito pode danificar o carro. Uma versão menor, a 0.3, está desenhada e [em revisão](#placa-03-em-revisão).
 
 ![Desenho 3D da placa 0.2 com as peças](../../placa-0.2/placa-3d.png)
 
@@ -18,7 +18,14 @@ Um leitor comum lê o OBD2 padrão. A placa também ouve a rede CCD, de onde dev
 | Tamanho da 0.2 | 120 × 86 mm, 4 camadas, 235 peças |
 | Ligação com o carro | Cabo para a tomada OBD2 |
 | Consumo dormindo | Cerca de 1 mA, pela conta |
-| Meta da 0.3 | Ficar plugada direto na tomada, o menor possível |
+
+## Placa 0.3, em revisão
+
+![Desenho 3D dos dois lados da placa 0.3](../../placa-0.3/imagens/placa-0.3-3d.png)
+
+*Desenho 3D feito no KiCad, não é foto. Faltam a tomada OBD2 e as peças D1 e F1, que não têm modelo 3D.*
+
+Ela é menor (45 × 65 mm por enquanto, 6 camadas, peças dos dois lados) e encaixa direto na tomada. Também corrige, na simulação, os defeitos conhecidos da 0.2. **Ainda não é para fabricar:** o tamanho depende das medidas em volta da tomada. [Leia isto antes](../../placa-0.3/READ-FIRST.md#leia-antes-placa-03).
 
 ## O cuidado principal: 12 V e 20 V
 
@@ -30,6 +37,7 @@ Por isso há travas: uma chave física, um sinal que o programa precisa manter v
 
 - [Roteiro para o revisor](../../placa-0.2/roteiro-revisao-e-bancada.md): decisões, valores esperados, dúvidas e testes de bancada.
 - [Esquema em PDF](../../placa-0.2/esquema.pdf) e projeto do KiCad em `placa-0.2/projeto-kicad`.
+- [Roteiro da placa 0.3](../../placa-0.3/roteiro-revisao-e-bancada-0.3.md): o que mudou, o que revisar e testes de bancada.
 - [O que mudamos em relação ao Chrysler Scanner V2.40](tecnico/analise-do-esquema-v2.40.md).
 
 As dúvidas em que mais queremos ajuda:

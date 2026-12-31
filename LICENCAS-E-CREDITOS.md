@@ -25,6 +25,7 @@ Este projeto se apoia no trabalho de quem compartilhou o seu:
 | Parte | Licença | Origem e condição |
 |---|---|---|
 | `placa-0.2` | GPLv3 | Desenho novo, que usou como referência o esquema do Chrysler Scanner V2.40, de László Dániel |
+| `placa-0.3` | GPLv3 | Evolução da 0.2, com a mesma referência. O arquivo pronto do teste de bancada inclui o ESP-IDF, da Espressif, de licença Apache 2.0 |
 | `codigo/programa-da-placa` | GPLv3 | Código próprio. Os arquivos prontos incluem o ESP-IDF, da Espressif, de licença Apache 2.0 |
 | `codigo/robos-de-teste` | GPLv3 | Robôs próprios, que testam o programa da placa e o circuito |
 | `codigo/app` e o instalador do app | MIT | Versão modificada do [Agentic Car](https://github.com/Shreyamkmr/AgenticCar), de Shreyam. Manter `LICENSE` e `THIRD_PARTY_NOTICES.md`. O instalador também leva o programa da placa, em arquivo separado, sob GPLv3 |

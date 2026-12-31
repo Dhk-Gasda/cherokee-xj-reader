@@ -8,6 +8,8 @@ Sou o Maycon, dono de uma XJ 1998 4.0 em Blumenau, SC. Fiz este projeto com a aj
 
 > **Atenção: nada aqui rodou ainda em um carro de verdade.** As versões anteriores do app (1.7.0) e do programa para Windows (0.2.0) já abriram em um celular e em um computador. As atuais só foram testadas em simulação. A leitura de dados só foi testada com uma Cherokee simulada. Não troque os ponteiros do painel pelo app.
 >
+> **Por que ainda não testei na minha XJ:** ela está na oficina, passando por uma etapa de restauração. Enquanto ela não volta, os testes de outros donos ajudam ainda mais.
+>
 > **A placa nunca foi montada nem testada.** Pode fabricar e testar, por sua conta e risco: ela tem circuitos de 12 V e 20 V que podem queimar o módulo do motor se algo estiver errado. [Leia antes de montar](placa-0.2/READ-BEFORE-BUILDING.md#leia-antes-de-montar-a-placa-02).
 
 ## Por onde começar
@@ -41,7 +43,9 @@ Sou o Maycon, dono de uma XJ 1998 4.0 em Blumenau, SC. Fiz este projeto com a aj
 
 ![Desenho 3D da placa 0.2 com as peças](placa-0.2/placa-3d.png)
 
-*Isto é um desenho 3D feito no KiCad, não uma foto. A placa nunca foi montada. Os dois espaços vazios, D1 e F1, são de peças sem modelo 3D. O formato do conector USB é aproximado.*
+*Isto é um desenho 3D da versão 0.2 feito no KiCad, não uma foto. A placa nunca foi montada. Os dois espaços vazios, D1 e F1, são de peças sem modelo 3D. O formato do conector USB é aproximado.*
+
+A versão 0.3 é menor e encaixa direto na tomada. Ela está **aberta para revisão e ainda não é para fabricar**: [veja a placa 0.3](placa-0.3/READ-FIRST.md#leia-antes-placa-03).
 
 ## Como tudo se liga
 
@@ -53,6 +57,7 @@ Sou o Maycon, dono de uma XJ 1998 4.0 em Blumenau, SC. Fiz este projeto com a aj
 |---|---|---|---|
 | App Android | Mostra os dados, avisa se esquentar, lê falhas e guarda viagens | 1.8.2 | Pode testar com um leitor OBD2 comum |
 | Placa | Leitor próprio, que ouve também a rede interna da Cherokee | 0.2 | Projeto experimental, nunca montado. **Procuramos quem monte**, [por conta e risco](placa-0.2/READ-BEFORE-BUILDING.md#leia-antes-de-montar-a-placa-02) |
+| Próxima placa | Menor, com 45 × 65 mm por enquanto, sem cabo | 0.3 | Projeto em revisão. **Ainda não é para fabricar**: [por quê](placa-0.3/READ-FIRST.md#leia-antes-placa-03) |
 | Programa da placa | O que roda dentro da placa | 0.1.7 | Depende da placa |
 | Programa para Windows | Lê a placa pela USB e pode ser ligado ao Claude | 0.3.2 | Dá para conhecer com a placa simulada |
 
@@ -65,6 +70,7 @@ O app e o programa para Windows têm português e inglês. Os dois têm sistema 
 - `instalar`: o app e o programa para Windows prontos para usar.
 - `docs/pt` e `docs/en`: explicações em linguagem simples, em português e em inglês. As subpastas `tecnico` e `technical` são para quem quer os detalhes.
 - `placa-0.2`: esquema, projeto do KiCad e arquivos da placa.
+- `placa-0.3`: a próxima placa, em revisão, e o programa de teste de bancada.
 - `codigo`: o código dos três programas e os robôs que procuram erros neles.
 - `referencias`: o material do Chrysler Scanner, projeto aberto que serviu de base.
 

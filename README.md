@@ -8,6 +8,8 @@ I'm Maycon, owner of a 1998 XJ 4.0 in Blumenau, Brazil. I made this project with
 
 > **Warning: nothing here has run on a real vehicle yet.** The previous versions of the app (1.7.0) and of the Windows program (0.2.0) have been opened on one phone and one computer. The current ones have only been tested in simulation. Data reading has only been tested with a simulated Cherokee. Do not replace your gauges with the app.
 >
+> **Why I have not tested it on my own XJ yet:** it is in the shop, going through a stage of its restoration. Until it is back, tests from other owners help even more.
+>
 > **The board has never been built or tested.** You are welcome to build it, at your own risk: it has 12 V and 20 V circuits that can burn the engine module if something is wrong. [Read this before building](placa-0.2/READ-BEFORE-BUILDING.md).
 
 ## Where to start
@@ -41,7 +43,9 @@ I'm Maycon, owner of a 1998 XJ 4.0 in Blumenau, Brazil. I made this project with
 
 ![Computer drawing of board 0.2 with its parts](placa-0.2/placa-3d.png)
 
-*This is a 3D drawing made in KiCad, not a photo. The board has never been built. The two bare spots, D1 and F1, take parts that have no 3D model. The shape of the USB connector is approximate.*
+*This is a 3D drawing of version 0.2 made in KiCad, not a photo. The board has never been built. The two bare spots, D1 and F1, take parts that have no 3D model. The shape of the USB connector is approximate.*
+
+Version 0.3 is smaller and plugs straight into the port. It is **open for review and not ready to be manufactured**: [see board 0.3](placa-0.3/READ-FIRST.md).
 
 ## How it connects
 
@@ -53,6 +57,7 @@ I'm Maycon, owner of a 1998 XJ 4.0 in Blumenau, Brazil. I made this project with
 |---|---|---|---|
 | Android app | Shows the data, warns about overheating, reads fault codes and saves trips | 1.8.2 | Can be tested with a common OBD2 adapter |
 | Board | Our own reader, which also listens to the Cherokee's internal network | 0.2 | Experimental design, never built. **Builders wanted**, [at their own risk](placa-0.2/READ-BEFORE-BUILDING.md) |
+| Next board | Smaller, 45 × 65 mm for now, with no cable | 0.3 | Design under review. **Do not manufacture yet**: [why](placa-0.3/READ-FIRST.md) |
 | Board firmware | What runs inside the board | 0.1.7 | Needs the board |
 | Windows program | Reads the board over USB and can be connected to Claude | 0.3.2 | Can be explored with the simulated board |
 
@@ -67,6 +72,7 @@ Folder names are in Portuguese.
 - `instalar` (install): the app and the Windows program, ready to use.
 - `docs/en` and `docs/pt`: plain-language guides in English and Portuguese. The `technical` subfolder is for those who want the details.
 - `placa-0.2` (board): schematic, KiCad project and board files.
+- `placa-0.3` (next board): design under review, and the bench test program.
 - `codigo` (code): the source code of the three programs, and the robots that look for bugs in them.
 - `referencias` (references): material from Chrysler Scanner, the open project used as a reference.
 

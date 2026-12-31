@@ -25,6 +25,7 @@ This project stands on the work of people who shared theirs:
 | Part | License | Origin and conditions |
 |---|---|---|
 | `placa-0.2` | GPLv3 | New design that used the schematic of Chrysler Scanner V2.40, by László Dániel, as a reference |
+| `placa-0.3` | GPLv3 | Evolution of 0.2, with the same reference. The ready-made bench test file includes ESP-IDF, by Espressif, under the Apache 2.0 license |
 | `codigo/programa-da-placa` | GPLv3 | Our own code. The ready-made binaries include ESP-IDF, by Espressif, under the Apache 2.0 license |
 | `codigo/robos-de-teste` | GPLv3 | Our own test robots for the firmware and the circuit |
 | `codigo/app` and the app installer | MIT | Modified version of [Agentic Car](https://github.com/Shreyamkmr/AgenticCar), by Shreyam. Keep `LICENSE` and `THIRD_PARTY_NOTICES.md`. The installer also carries the board firmware as a separate file, under GPLv3 |

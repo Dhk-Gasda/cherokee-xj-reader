@@ -62,6 +62,6 @@ No. The app, the board and the Windows program work without it. If you use Claud
 ## What is missing
 
 1. Test the app on more phones and on real vehicles.
-2. Design board 0.3, smaller, to sit directly on the port.
+2. Measure the space around the OBD2 port and finish [board 0.3](4-the-board.md#board-03-under-review), which is smaller and sits directly on the port.
 3. Review by an engineer, manufacture of one unit and bench testing.
 4. First test of the board on the vehicle, listening only.

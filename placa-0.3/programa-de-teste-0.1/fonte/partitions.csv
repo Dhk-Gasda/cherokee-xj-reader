@@ -1,0 +1,4 @@
+# Um só programa: o teste não se atualiza nem guarda nada. Depois dos testes, gravar o arquivo completo do leitor.
+nvs,      data, nvs,     0x9000,   0x6000
+phy_init, data, phy,     0xf000,   0x1000
+teste,    app,  factory, 0x20000,  0x180000

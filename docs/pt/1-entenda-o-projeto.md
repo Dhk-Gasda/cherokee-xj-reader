@@ -62,6 +62,6 @@ Não. O app, a placa e o programa funcionam sem ela. Quem usa o Claude pode, se 
 ## O que falta
 
 1. Testar o app em mais celulares e em carros de verdade.
-2. Desenhar a placa 0.3, menor, para ficar direto na tomada.
+2. Medir o espaço em volta da tomada OBD2 e terminar a [placa 0.3](4-a-placa.md#placa-03-em-revisão), menor, que fica direto na tomada.
 3. Revisão por um técnico, fabricação de uma unidade e teste de bancada.
 4. Primeiro teste da placa no carro, só ouvindo.
