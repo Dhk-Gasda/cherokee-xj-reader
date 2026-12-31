@@ -16,7 +16,7 @@ O app tem português e inglês e segue o idioma do celular. Para trocar, use **I
 
 ## 1. Conheça sem o carro
 
-1. No celular, abra `instalar/cherokee-xj-1.8.2.apk`. O Android vai pedir permissão para instalar um app de fora da loja.
+1. No celular, abra `instalar/cherokee-xj-1.9.0.apk`. O Android vai pedir permissão para instalar um app de fora da loja.
 2. Na aba **Carro**, ligue **Modo de teste**, perto do fim da tela.
 3. Na lista de leitores, escolha **Cherokee simulada** e toque em **Conectar**.
 4. Passeie pelas abas. Os números são inventados.
@@ -42,6 +42,18 @@ Faça a partida em lugar aberto. Não use outro aparelho de diagnóstico ao mesm
 3. Depois, com o carro parado, compare a velocidade gravada com a de um GPS.
 
 **Se o app e o painel discordarem, confie no painel.**
+
+### Consertou alguma coisa? Compare antes e depois
+
+Desde a 1.9.0, o app compara duas viagens. Grave uma antes do conserto e outra depois. Na aba **Check-up**, abra a mais nova e toque em **Antes e depois: comparar com…**. Ele mostra o que sumiu, o que melhorou ou piorou, o próximo suspeito, um teste barato antes de trocar peça e o que ainda falta.
+
+- **O que gravar:** nas duas viagens, com o motor quente, faça três acelerações até o fim do pedal, de uns 10 segundos, saindo da mesma velocidade. Só em lugar seguro, dentro do limite e sem ninguém mexer no celular. Não faça se o carro estiver esquentando ou com problema de freio, direção ou pneu.
+- **Para conhecer sem o carro:** com o **Modo de teste** ligado, grave uma viagem com a **Placa própria simulada, fraca com o pé embaixo** e outra com a **Placa própria simulada, depois do conserto**.
+- **Quanto vale:** só foi testado com viagens simuladas. O resultado é uma pista, não um diagnóstico.
+
+![Duas telas da comparação: uma viagem que piorou e outra que melhorou](../imagens/comparacao-simulada.png)
+
+*Telas reais do app 1.9.0, com viagens simuladas. Nenhum carro foi lido.*
 
 ## 4. Tire o leitor
 

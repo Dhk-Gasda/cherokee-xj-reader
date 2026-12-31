@@ -3,7 +3,11 @@ package computador
 import android.content.res.Resources
 import android.util.Log
 import com.example.agenticcar.alerts.AlertLevel
+import com.example.agenticcar.checkup.BandStats
+import com.example.agenticcar.checkup.CannotCompare
+import com.example.agenticcar.checkup.Comparison
 import com.example.agenticcar.checkup.RegimeStats
+import com.example.agenticcar.checkup.SimpleTest
 import com.example.agenticcar.data.BoardMode
 import com.example.agenticcar.data.ObdConnectionState
 import com.example.agenticcar.data.db.TripEntity
@@ -27,6 +31,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
+import kotlinx.serialization.json.addJsonArray
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -126,6 +131,7 @@ class Pagina(private val programa: Programa, private val aoEncerrar: () -> Unit,
             "/api/estado" -> json(x, estado())
             "/api/viagens" -> json(x, runBlocking { viagens() })
             "/api/viagem" -> json(x, runBlocking { viagem(q) })
+            "/api/comparacao" -> json(x, runBlocking { comparacao(q) })
             "/api/serie" -> json(x, runBlocking { serie(q) })
             "/api/viagem.csv" -> runBlocking { csv(x, q) }
             "/api/rede.csv" -> rede(x)
@@ -303,6 +309,7 @@ class Pagina(private val programa: Programa, private val aoEncerrar: () -> Unit,
                         put("visto", f.evidence)
                         put("direto", f.direct)
                         putJsonArray("conferir") { f.checks.forEach { add(it) } }
+                        put("teste", SimpleTest.of(f))
                     }
                 }
             }
@@ -320,6 +327,53 @@ class Pagina(private val programa: Programa, private val aoEncerrar: () -> Unit,
                     }
                 }
             }
+        }
+    }
+
+    /** A mais antiga das duas é sempre a de antes. */
+    private suspend fun comparacao(q: Map<String, String>): JsonObject {
+        val c = try { programa.checkup.compare(viagemDe(q["uma"]), viagemDe(q["outra"])) } catch (e: CannotCompare) { throw Recusa(400, e.message.orEmpty()) }
+        val r = c.report
+        return buildJsonObject {
+            put("antes", resumo(c.before))
+            put("depois", resumo(c.after))
+            put("resultado", r.verdict.label)
+            r.suspect?.let { s ->
+                putJsonObject("suspeito") {
+                    put("gravidade", s.severity.name)
+                    put("titulo", s.title)
+                    put("visto", s.evidence)
+                    put("direto", s.direct)
+                    put("teste", r.test)
+                }
+            }
+            putJsonArray("sumiu") { r.gone.forEach { add(it.title) } }
+            putJsonArray("mudancas") {
+                r.changes.forEach { m ->
+                    addJsonObject {
+                        put("sentido", m.trend.name)
+                        put("titulo", m.title)
+                        put("visto", m.evidence)
+                    }
+                }
+            }
+            put("segundosAntes", r.secondsBefore)
+            put("segundosDepois", r.secondsAfter)
+            putJsonArray("faixas") {
+                r.bands.forEach { b ->
+                    addJsonArray {
+                        add(Comparison.rpm(b))
+                        fun par(unidade: String, casas: Int, valor: (BandStats) -> Double?) =
+                            add(Comparison.share(b.before?.let(valor), unidade, casas) + " → " + Comparison.share(b.after?.let(valor), unidade, casas))
+                        par("kPa", 0) { it.mapKpa }
+                        par("V", 2) { it.oxygenV }
+                        par("°", 0) { it.timingDeg }
+                    }
+                }
+            }
+            putJsonArray("falta") { r.remaining.forEach { add(it) } }
+            putJsonArray("cuidados") { r.notes.forEach { add(it) } }
+            put("texto", programa.checkup.text(c))
         }
     }
 

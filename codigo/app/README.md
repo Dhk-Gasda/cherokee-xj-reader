@@ -52,6 +52,7 @@ não geram alarme.
   desligado, depois de um toque no botão BOOT. Se o novo não funcionar, a placa volta sozinha ao anterior. Só rodou em simulação.
 - **Na 1.8.1:** uma resposta estragada do leitor não vira mais tensão de bateria absurda (como 97 V) nem aviso falso de carga alta no check-up.
 - **Na 1.8.2:** as viagens, que guardam os lugares por onde o carro passou, não vão mais para o backup do Android na nuvem. O diário de manutenção e os ajustes continuam indo, o diário numa cópia só dele. Na passagem direta de um celular para outro vai tudo no Android 9 ou mais novo, quando a ferramenta usada segue as regras do Android; no Android 8 as viagens não passam. A planilha da viagem não traz mais uma coluna de números sem significado.
+- **Na 1.9.0:** o check-up compara duas viagens, antes e depois de um conserto. A conta é por faixa de 250 rpm e só com o pé embaixo e o motor quente, porque a média da viagem inteira esconde defeito que só aparece com carga. Mostra o que sumiu, o que melhorou ou piorou, o próximo suspeito, um teste barato antes de trocar peça e o que ainda falta. O Claude recebe a mesma comparação (`get_comparison`). Duas simulações novas, "fraca com o pé embaixo" e "depois do conserto", mostram como fica. Os testes baratos são prática comum de oficina; nenhum foi feito ainda nesta XJ.
 - Para ver sem a placa: na aba Carro, ligue "Modo de teste" e escolha "Placa própria simulada".
 
 ## Limites conhecidos

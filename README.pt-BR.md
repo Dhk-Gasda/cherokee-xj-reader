@@ -55,11 +55,11 @@ A versão 0.3 é menor e encaixa direto na tomada. Ela está **aberta para revis
 
 | Parte | O que é | Versão | Situação |
 |---|---|---|---|
-| App Android | Mostra os dados, avisa se esquentar, lê falhas e guarda viagens | 1.8.2 | Pode testar com um leitor OBD2 comum |
+| App Android | Mostra os dados, avisa se esquentar, lê falhas, guarda viagens e compara antes e depois de um conserto | 1.9.0 | Pode testar com um leitor OBD2 comum |
 | Placa | Leitor próprio, que ouve também a rede interna da Cherokee | 0.2 | Projeto experimental, nunca montado. **Procuramos quem monte**, [por conta e risco](placa-0.2/READ-BEFORE-BUILDING.md#leia-antes-de-montar-a-placa-02) |
 | Próxima placa | Menor, com 45 × 65 mm por enquanto, sem cabo | 0.3 | Projeto em revisão. **Ainda não é para fabricar**: [por quê](placa-0.3/READ-FIRST.md#leia-antes-placa-03) |
 | Programa da placa | O que roda dentro da placa | 0.1.7 | Depende da placa |
-| Programa para Windows | Lê a placa pela USB e pode ser ligado ao Claude | 0.3.2 | Dá para conhecer com a placa simulada |
+| Programa para Windows | Lê a placa pela USB e pode ser ligado ao Claude | 0.4.0 | Dá para conhecer com a placa simulada |
 
 O app e a placa, com os programas atuais, **só leem**. Eles não apagam códigos e não gravam nada no carro.
 

@@ -1,4 +1,4 @@
-CHEROKEE XJ NO COMPUTADOR, versão 0.3.2
+CHEROKEE XJ NO COMPUTADOR, versão 0.4.0
 
 English instructions: README.txt
 
@@ -31,6 +31,14 @@ USAR COM O CARRO
 - Ao terminar, tire o cabo. Com ele ligado, a placa não dorme.
 - Fechar a janela no meio de uma viagem não para a gravação: o programa continua até a viagem acabar. Para fechar de
   vez, use "Encerrar o programa", em "Mais opções".
+
+
+COMPARAR ANTES E DEPOIS DE UM CONSERTO
+
+Na aba "Viagens", abra uma viagem e escolha a outra em "Antes e depois: comparar com…". A mais antiga vale como a de antes.
+O programa compara por faixa de rotação, só com o pé embaixo e o motor quente, e mostra o que sumiu, o que mudou, o próximo suspeito,
+um teste barato antes de trocar peça e o que ainda falta. Para a comparação funcionar, faça nas duas viagens três acelerações até o fim do
+pedal, de uns 10 segundos, começando na mesma velocidade, em lugar seguro e dentro do limite.
 
 
 LIGAR AO CLAUDE

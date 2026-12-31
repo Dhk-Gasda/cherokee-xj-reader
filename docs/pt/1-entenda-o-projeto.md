@@ -35,7 +35,7 @@ A tabela diz o que os programas foram feitos para mostrar. O que cada Cherokee e
 
 - **Carro:** conecta ao leitor, mostra os números principais e toca alarme de temperatura e de bateria.
 - **Painel:** mostradores para o celular no suporte.
-- **Check-up:** lê os códigos, explica o que pode ser e diz o que conferir primeiro.
+- **Check-up:** lê os códigos, explica o que pode ser e diz o que conferir primeiro. Desde a 1.9.0, também compara duas viagens, antes e depois de um conserto.
 - **Diário:** manutenção, abastecimentos, consumo e custo.
 - **Análise:** repete uma viagem gravada, com gráficos e mapa.
 

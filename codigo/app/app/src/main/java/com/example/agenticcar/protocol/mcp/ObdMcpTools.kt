@@ -7,6 +7,7 @@ import com.example.agenticcar.text.Units
 import com.example.agenticcar.text.tr
 import android.content.Context
 import com.example.agenticcar.data.recording.BoardTripImporter
+import com.example.agenticcar.checkup.CannotCompare
 import com.example.agenticcar.checkup.CheckupService
 import com.example.agenticcar.data.EngineState
 import com.example.agenticcar.data.VehicleSettings
@@ -67,7 +68,7 @@ class ObdMcpTools @Inject constructor(
 ) {
     fun createServer(): Server {
         val server = Server(
-            serverInfo = Implementation(name = "cherokee-xj", version = "1.1.0"),
+            serverInfo = Implementation(name = "cherokee-xj", version = "1.2.0"),
             options = ServerOptions(
                 capabilities = ServerCapabilities(tools = ServerCapabilities.Tools(listChanged = false)),
             ),
@@ -175,6 +176,17 @@ class ObdMcpTools @Inject constructor(
                 number("trip_id", "Trip id. Defaults to the latest trip.")
             },
         ) { request -> tool { checkup(request.arguments.long("trip_id")) } }
+
+        server.addTool(
+            name = "get_comparison",
+            description = "Before and after a repair: sets two trips side by side with the pedal down, by rpm band (medians, warm engine), plus idle, " +
+                "fuel trims, voltage and coolant. Says what got better or worse, which faults are gone, the next suspect, one cheap test for it and " +
+                "what is still missing. The older trip is taken as the one before.",
+            inputSchema = schema(required = listOf("before_trip_id", "after_trip_id")) {
+                number("before_trip_id", "Trip made before the repair, from list_trips.")
+                number("after_trip_id", "Trip made after it.")
+            },
+        ) { request -> tool { comparison(request.arguments.long("before_trip_id"), request.arguments.long("after_trip_id")) } }
 
         server.addTool(
             name = "get_diary",
@@ -445,6 +457,40 @@ class ObdMcpTools @Inject constructor(
         }
     }
 
+    private suspend fun comparison(beforeId: Long?, afterId: Long?): JsonObject {
+        fun error(text: String) = buildJsonObject { put("error", text) }
+        if (beforeId == null || afterId == null) return error("before_trip_id and after_trip_id are required, see list_trips")
+        val one = dao.trip(beforeId) ?: return error("No trip $beforeId")
+        val other = dao.trip(afterId) ?: return error("No trip $afterId")
+        val c = try { checkup.compare(one, other) } catch (e: CannotCompare) { return error(e.message.orEmpty()) }
+        val r = c.report
+        return buildJsonObject {
+            put("before_trip_id", c.before.id)
+            put("after_trip_id", c.after.id)
+            put("simulated", c.after.simulated)
+            put("verdict", r.verdict.name.lowercase())
+            put("next_suspect", r.suspect?.title)
+            put("cheap_test", r.test)
+            put("pedal_down_s_before", r.secondsBefore)
+            put("pedal_down_s_after", r.secondsAfter)
+            putJsonArray("pedal_down_by_rpm") {
+                r.bands.forEach { b ->
+                    addJsonObject {
+                        put("from_rpm", b.fromRpm)
+                        put("to_rpm", b.toRpm)
+                        for ((name, s) in listOf("before" to b.before, "after" to b.after)) if (s != null) putJsonObject(name) {
+                            put("seconds", s.seconds)
+                            put("manifold_kpa", s.mapKpa?.let { round(it, 0.1) })
+                            put("o2_v", s.oxygenV?.let { round(it, 0.01) })
+                            put("timing_deg", s.timingDeg?.let { round(it, 0.1) })
+                        }
+                    }
+                }
+            }
+            put("report", checkup.text(c))
+        }
+    }
+
     private suspend fun diary(): JsonObject {
         val d = diary.state.first()
         return buildJsonObject {
@@ -674,7 +720,9 @@ class ObdMcpTools @Inject constructor(
             above this car's own normal suggest a mixture problem; PETROL The electric fan starts at 103-106 °C, so up to 108 °C at idle can be normal; charging voltage should be about
             13.5-14.7 V with the engine running. Figures are from forums and an online copy of the service manual, not measured on this car. Say what the
             data shows and what it cannot show, name suspects from the simplest and cheapest on, and never present one as
-            certain. Each trip says what the engine was like then (engine): never compare fuel trims across different
+            certain. Before suggesting a new part, give one cheap test that would confirm or clear the suspect, and ask for another
+            trip afterwards. After any repair use get_comparison with the trip before and the one after, and tell the owner what is still
+            missing, not only what got better: a fault under load hides in the averages of a whole trip, and a second fault may remain. Each trip says what the engine was like then (engine): never compare fuel trims across different
             engines, and take the trips on the original engine as the reference for coolant and voltage. The factory manifold sensor stops near
             1 bar, so boost is invisible unless manifold_sensor_reads_boost is true, and the factory oxygen sensor only tells rich from lean. With a
             programmable ECU (such as FuelTech) in charge, trims, oxygen sensor and codes of the factory module may not describe the engine.

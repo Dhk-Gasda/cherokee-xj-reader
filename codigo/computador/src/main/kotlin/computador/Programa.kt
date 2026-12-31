@@ -45,7 +45,7 @@ class Programa(val pasta: File) {
     val apito = AlarmSounder()
     val alarmes = AlertMonitor(niveis, apito)
     private val escritor = TelemetryWriter(banco, escopo)
-    private val gravador = TelemetryRecorder(escritor, estado, carro, alarmes, niveis)
+    internal val gravador = TelemetryRecorder(escritor, estado, carro, alarmes, niveis)
     val consultas = TelemetryQueries(dao)
     val checkup = CheckupService(dao, consultas, niveis, ReferenceStore(contexto), carro)
     val bruto = RawBusLog(contexto)

@@ -21,6 +21,9 @@ import kotlin.math.sqrt
 
 enum class Severity { STOP, FIX_SOON, WATCH }
 
+/** The part of the check-up a finding came from, to know later whether another trip looked at the same thing. */
+enum class Area { CODES, MODULE, COOLANT, CRANK, CHARGING, MIXTURE, OXYGEN, FULL_LOAD, IDLE, TURBO, ORIGINAL, SPEEDOMETER, FULL_LOAD_AIR }
+
 /** One possible fault: what was seen, and what to look at from the simplest and cheapest on. */
 data class Finding(
     val severity: Severity,
@@ -29,6 +32,7 @@ data class Finding(
     val checks: List<String>,
     /** The reading shows the problem itself. Otherwise it is a clue: other causes give the same sign. */
     val direct: Boolean = false,
+    val area: Area? = null,
 )
 
 /** How the car was being driven; many faults only show in one of these. */
@@ -74,6 +78,8 @@ data class CheckupReport(
     val original: List<RegimeStats> = emptyList(),
     /** Figures the engine module gave on Chrysler's own line; empty unless they proved right. */
     val module: List<String> = emptyList(),
+    /** Areas with enough data for an answer, good or bad. */
+    val judged: Set<Area> = emptySet(),
 )
 
 /** [stored] and [pending] are null when the codes were never read, which is not the same as "no codes". */
@@ -147,7 +153,7 @@ object Checkup {
     private val TPS_MINIMUM_V = 0.2..1.0
 
     /** The car's state at one second of the trip. */
-    private class Row(
+    internal class Row(
         val tMs: Int, val rpm: Double, val speed: Double, val coolant: Double?, val volts: Double?, val stft: Double?, val ltft: Double?,
         val map: Double?, val iat: Double?, val gpsSpeed: Double?, val throttle: Double?, val closedLoop: Boolean, val regime: Regime, val runningFor: Int,
     ) {
@@ -165,25 +171,34 @@ object Checkup {
         val fine = ArrayList<String>()
         val unanswered = ArrayList<String>()
 
-        codes(codes, engine, findings, fine, unanswered)
-        codes.module?.let { module(it, codes, engine, findings, fine, unanswered) }
+        val judged = HashSet<Area>()
+        fun look(area: Area, check: () -> Unit) {
+            val found = findings.size
+            val good = fine.size
+            check()
+            for (i in found until findings.size) findings[i] = findings[i].copy(area = area)
+            if (findings.size > found || fine.size > good) judged += area
+        }
+
+        look(Area.CODES) { codes(codes, engine, findings, fine, unanswered) }
+        codes.module?.let { look(Area.MODULE) { module(it, codes, engine, findings, fine, unanswered) } }
         monitors(series[PidCatalog.ID_MONITORS]?.lastOrNull()?.value, fine, unanswered)
-        coolant(rows, levels, engine, findings, fine, unanswered)
-        crankSensor(series, findings)
-        charging(rows, levels, findings, fine, unanswered)
+        look(Area.COOLANT) { coolant(rows, levels, engine, findings, fine, unanswered) }
+        look(Area.CRANK) { crankSensor(series, findings) }
+        look(Area.CHARGING) { charging(rows, levels, findings, fine, unanswered) }
         if (engine.control == EngineControl.FACTORY) {
-            mixture(rows, baseline, findings, fine, unanswered)
-            oxygenSensor(series[ID_O2_UPSTREAM].orEmpty(), rows, findings, fine, unanswered)
-            fullLoad(series[ID_O2_UPSTREAM].orEmpty(), rows, engine, findings, fine)
+            look(Area.MIXTURE) { mixture(rows, baseline, findings, fine, unanswered) }
+            look(Area.OXYGEN) { oxygenSensor(series[ID_O2_UPSTREAM].orEmpty(), rows, findings, fine, unanswered) }
+            look(Area.FULL_LOAD) { fullLoad(series[ID_O2_UPSTREAM].orEmpty(), rows, engine, findings, fine) }
         } else {
             unanswered += tr("Mistura e sonda: quem comanda o combustível é a injeção programável, então o ajuste do módulo original pode não mostrar a mistura real. Veja a sonda nela.")
         }
-        idle(rows, baseline, engine, findings, fine, unanswered)
-        if (engine.setup == EngineSetup.TURBO) turbo(rows, engine, findings, fine, unanswered)
+        look(Area.IDLE) { idle(rows, baseline, engine, findings, fine, unanswered) }
+        if (engine.setup == EngineSetup.TURBO) look(Area.TURBO) { turbo(rows, engine, findings, fine, unanswered) }
         val now = regimes(rows)
         val before = original?.regimes.orEmpty()
-        hotterThanOriginal(now, before, findings)
-        speedometer(rows, findings, fine, unanswered)
+        look(Area.ORIGINAL) { hotterThanOriginal(now, before, findings) }
+        look(Area.SPEEDOMETER) { speedometer(rows, findings, fine, unanswered) }
         // No verdict on purpose: the conversion has not been checked against the car's own gauge.
         val oil = series[CcdDecoder.ID_OIL_PRESSURE].orEmpty()
         unanswered += if (oil.isEmpty()) {
@@ -193,10 +208,10 @@ object Checkup {
                 .format(oil.minOf { it.value }, oil.maxOf { it.value })
         }
 
-        return CheckupReport(findings.sortedBy { it.severity }, now, fine, unanswered, before, codes.module?.let(::moduleLines).orEmpty())
+        return CheckupReport(findings.sortedBy { it.severity }, now, fine, unanswered, before, codes.module?.let(::moduleLines).orEmpty(), judged)
     }
 
-    private fun rows(series: Map<Int, List<Point>>, endMs: Int): List<Row> {
+    internal fun rows(series: Map<Int, List<Point>>, endMs: Int): List<Row> {
         fun at(id: Int, t: Int) = series[id]?.let { TelemetryQueries.valueAt(it, t) }
         val out = ArrayList<Row>()
         var running = 0
@@ -413,7 +428,7 @@ object Checkup {
     }
 
     /** Average trims with a warm engine in closed loop, the only time they mean anything: at idle and moving. */
-    private fun trims(rows: List<Row>): Pair<Double?, Double?> {
+    internal fun trims(rows: List<Row>): Pair<Double?, Double?> {
         val warm = rows.filter { it.warm && it.closedLoop && it.trim != null }
         fun average(r: List<Row>) = if (r.size >= MIN_SECONDS) r.mean { it.trim } else null
         return average(warm.filter { it.regime == Regime.IDLE }) to average(warm.filter { it.speed > 30 && it.regime != Regime.DECEL })
@@ -469,9 +484,11 @@ object Checkup {
         }
     }
 
+    /** Just after stopping the engine is still settling; just before pulling away the driver is already on the pedal. */
+    internal fun settledIdle(rows: List<Row>): List<Row> = rows.filterIndexed { i, r -> r.warm && (i - 5..i + 5).all { rows.getOrNull(it)?.regime == Regime.IDLE } }
+
     private fun idle(rows: List<Row>, baseline: Reference?, engine: EngineState, findings: MutableList<Finding>, fine: MutableList<String>, unanswered: MutableList<String>) {
-        // Just after stopping the engine is still settling; just before pulling away the driver is already on the pedal.
-        val idle = rows.filterIndexed { i, r -> r.warm && (i - 5..i + 5).all { rows.getOrNull(it)?.regime == Regime.IDLE } }
+        val idle = settledIdle(rows)
         if (idle.size < MIN_SECONDS) {
             unanswered += tr("Marcha lenta: deixe o motor quente ligado, parado, por uns 2 minutos.")
             return

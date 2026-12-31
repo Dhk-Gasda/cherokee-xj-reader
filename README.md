@@ -55,11 +55,11 @@ Version 0.3 is smaller and plugs straight into the port. It is **open for review
 
 | Part | What it is | Version | Status |
 |---|---|---|---|
-| Android app | Shows the data, warns about overheating, reads fault codes and saves trips | 1.8.2 | Can be tested with a common OBD2 adapter |
+| Android app | Shows the data, warns about overheating, reads fault codes, saves trips and compares them before and after a repair | 1.9.0 | Can be tested with a common OBD2 adapter |
 | Board | Our own reader, which also listens to the Cherokee's internal network | 0.2 | Experimental design, never built. **Builders wanted**, [at their own risk](placa-0.2/READ-BEFORE-BUILDING.md) |
 | Next board | Smaller, 45 × 65 mm for now, with no cable | 0.3 | Design under review. **Do not manufacture yet**: [why](placa-0.3/READ-FIRST.md) |
 | Board firmware | What runs inside the board | 0.1.7 | Needs the board |
-| Windows program | Reads the board over USB and can be connected to Claude | 0.3.2 | Can be explored with the simulated board |
+| Windows program | Reads the board over USB and can be connected to Claude | 0.4.0 | Can be explored with the simulated board |
 
 The app and the board, with the current software, **only read**. They do not clear codes and do not write anything to the vehicle.
 

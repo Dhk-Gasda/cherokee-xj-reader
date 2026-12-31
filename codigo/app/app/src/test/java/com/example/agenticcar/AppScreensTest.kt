@@ -36,6 +36,9 @@ import com.example.agenticcar.data.recording.Reading
 import com.example.agenticcar.protocol.ccd.CcdDecoder
 import com.example.agenticcar.protocol.obd.PidCatalog
 import com.example.agenticcar.service.SimulatedCherokeeLink
+import com.example.agenticcar.checkup.Trend
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.onLast
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -88,8 +91,8 @@ class AppScreensTest {
     }
 
     /** Records [minutes] of driving that ended just now. [simulated] = false makes it count for the diary. */
-    private fun drive(scenario: SimScenario, minutes: Int, simulated: Boolean = true, finish: Boolean = true) {
-        val base = System.currentTimeMillis() - minutes * 60_000L
+    private fun drive(scenario: SimScenario, minutes: Int, simulated: Boolean = true, finish: Boolean = true, daysAgo: Int = 0) {
+        val base = System.currentTimeMillis() - minutes * 60_000L - daysAgo * 86_400_000L
         runTest {
             val link = SimulatedCherokeeLink(scenario, { currentTime }, Random(1))
             link.connect(scenario.address)
@@ -149,6 +152,58 @@ class AppScreensTest {
         shot("04-checkup-meio")
         compose.onNodeWithText("Enviar ao Claude").performScrollTo()
         shot("05-checkup-fim")
+    }
+
+    /** The trip before a repair against the one after it, on the screen and for Claude, in both languages and units. */
+    @Test
+    fun repairedCar_isComparedWithTheTripBefore() {
+        drive(SimScenario.BOARD_BEFORE, 15, daysAgo = 2)
+        drive(SimScenario.BOARD_AFTER, 15)
+        val (after, before) = runBlocking { withTimeout(20_000) { while (parts.dao().recentTrips(5).count { it.endedAt != null } < 2) delay(100) }; parts.dao().recentTrips(2) }
+        val c = runBlocking { parts.checkup().compare(after, before) }
+        assertEquals("the older is always the one before", before.id, c.before.id)
+        val r = c.report
+        assertTrue("${r.bands}", r.bands.count { it.shared } >= 3)
+        assertTrue("${r.changes}", r.changes.any { it.trend == Trend.BETTER && it.title.startsWith("Mistura com o pé embaixo") })
+        assertTrue("${r.gone} ${r.still} ${r.unsure}", r.gone.any { it.title == "Sonda marcando mistura pobre com o pé embaixo" })
+        File("build/screens/comparacao.txt").apply { parentFile?.mkdirs() }.writeText(parts.checkup().text(c))
+        val back = runBlocking { runCatching { parts.checkup().compare(after, after) }.exceptionOrNull() }
+        assertEquals("Escolha duas viagens diferentes.", back?.message)
+
+        compose.onNodeWithText("Check-up").performClick()
+        waitFor("comparar com")
+        shot("30-comparar")
+        compose.onNodeWithText("Antes e depois: comparar com…").performScrollTo().performClick()
+        compose.onAllNodes(hasText(" · ", substring = true) and hasClickAction()).onLast().performClick()
+        waitFor(r.verdict.label)
+        shot("31-comparacao")
+        compose.onNodeWithText(com.example.agenticcar.checkup.Comparison.rpm(r.bands.last())).performScrollTo()
+        shot("32-comparacao-faixas")
+        compose.onNodeWithText("Enviar a comparação ao Claude").performScrollTo()
+        shot("33-comparacao-fim")
+
+        Texts.language = Language.ENGLISH
+        Units.system = UnitSystem.IMPERIAL
+        val text = parts.checkup().text(runBlocking { parts.checkup().compare(before, after) })
+        File("build/screens/comparacao-en.txt").writeText(text)
+        assertTrue(text, Regex("[à-úÀ-Ú]|°C|km|kPa").find(text) == null)
+        Texts.language = Language.PORTUGUESE
+        Units.system = UnitSystem.METRIC
+    }
+
+    /** The other way around: a car that got worse shows the suspect and the cheap test first. */
+    @Test
+    fun carThatGotWorse_showsSuspectAndTest() {
+        drive(SimScenario.BOARD_AFTER, 15, daysAgo = 2)
+        drive(SimScenario.BOARD_BEFORE, 15)
+        runBlocking { withTimeout(20_000) { while (parts.dao().recentTrips(5).count { it.endedAt != null } < 2) delay(100) } }
+        compose.onNodeWithText("Check-up").performClick()
+        waitFor("comparar com")
+        compose.onNodeWithText("Antes e depois: comparar com…").performScrollTo().performClick()
+        compose.onAllNodes(hasText(" · ", substring = true) and hasClickAction()).onLast().performClick()
+        waitFor("Próximo suspeito")
+        waitFor("Teste barato")
+        shot("34-comparacao-pior")
     }
 
     /** A stock trip is marked as normal, the profile changes to turbo, and the next trip is judged as such. */
@@ -269,7 +324,7 @@ class AppScreensTest {
         service.get().onStartCommand(command(ObdLoggerService.ACTION_MCP_START), 0, 2)
         waitUntil("server") { parts.mcpAnswers() }
         val tools = ask("""{"jsonrpc":"2.0","id":1,"method":"tools/list"}""")
-        assertTrue(tools, "get_checkup" in tools && "get_diary" in tools)
+        assertTrue(tools, "get_checkup" in tools && "get_diary" in tools && "get_comparison" in tools)
         val checkup = ask("""{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_checkup","arguments":{}}}""")
         assertTrue(checkup, "possible_faults" in checkup)
         val diary = ask("""{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_diary","arguments":{}}}""")

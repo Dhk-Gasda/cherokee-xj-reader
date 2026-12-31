@@ -200,9 +200,9 @@ async function atualiza() {
 
 // ---- viagens
 
-let escolhida = null, sinaisEscolhidos = new Set();
+let escolhida = null, todasViagens = [], sinaisEscolhidos = new Set();
 async function carregaViagens() {
-  const v = await pega('/api/viagens');
+  const v = todasViagens = await pega('/api/viagens');
   if (!v.length) {
     $('#lista').replaceChildren();
     $('#detalhe').replaceChildren(el('div', { class: 'vazio' }, el('h2', {}, t('Nenhuma viagem ainda')),
@@ -223,7 +223,7 @@ async function abreViagem(id) {
   const v = await pega('/api/viagem?id=' + id);
   if (escolhida !== id) return;
   const r = v.resumo, aviso = el('span', { class: 'pequeno', role: 'status' });
-  const s = v.situacoes;
+  const s = v.situacoes, outras = todasViagens.filter(x => x.id !== id && x.simulada === r.simulada && !x.emAndamento);
   poe($('#detalhe'),
     el('h2', {}, t('Viagem de {0}', r.inicio)),
     el('div', { class: 'pequeno' }, [numero(r.minutos) + ' min', numero(r.distancia, 1) + ' ' + U.km, t('máxima {0}', numero(r.maxVelocidade) + ' ' + U.kmh), numero(r.maxRpm) + ' rpm', t('água até {0}', numero(r.maxAgua) + ' ' + U.c)].join(' · ')),
@@ -234,11 +234,14 @@ async function abreViagem(id) {
       el('button', { onclick: async () => { await navigator.clipboard.writeText(v.texto); aviso.textContent = t('Relatório copiado.'); } }, t('Copiar relatório')),
       el('button', { disabled: v.normal, title: t('As próximas viagens serão comparadas com esta'), onclick: async ev => {
         try { await manda('/api/normal', { viagem: String(id) }); ev.target.disabled = true; ev.target.textContent = t('É a referência'); } catch (x) { aviso.textContent = x.message; }
-      } }, v.normal ? t('É a referência') : t('Usar como referência')), aviso),
+      } }, v.normal ? t('É a referência') : t('Usar como referência')),
+      outras.length ? el('select', { 'aria-label': t('Antes e depois: comparar com…'), onchange: ev => { if (ev.target.value) comparaViagens(id, ev.target.value).catch(x => { aviso.textContent = x.message; ev.target.value = ''; }); } },
+        el('option', { value: '' }, t('Antes e depois: comparar com…')),
+        ...outras.map(x => el('option', { value: x.id }, x.inicio + ' · ' + numero(x.distancia, 1) + ' ' + U.km))) : null, aviso),
     el('h3', {}, v.achados.length ? t('Possíveis falhas') : v.bem.length ? t('Nenhum sinal de falha nesta viagem') : t('Esta viagem foi curta demais para avaliar')),
     ...v.achados.map(f => el('div', { class: 'achado ' + f.gravidade },
       el('div', { class: 'etiqueta' }, t(GRAVIDADE[f.gravidade]) + (f.direto ? t(' · medido direto') : t(' · pista'))),
-      el('b', {}, f.titulo), el('p', {}, f.visto), el('p', { class: 'pequeno' }, t('Conferir nesta ordem:')), el('ol', {}, ...f.conferir.map(c => el('li', {}, c))))),
+      el('b', {}, f.titulo), el('p', {}, f.visto), el('p', { class: 'pequeno' }, t('Conferir nesta ordem:')), el('ol', {}, ...f.conferir.map(c => el('li', {}, c))), testeBarato(f.teste))),
     v.achados.length ? el('p', { class: 'pequeno' }, t('São suspeitas para conferir, não um diagnóstico. Pista quer dizer que outras causas dão o mesmo sinal.')) : null,
     el('h3', {}, t('Ao longo da viagem')),
     el('div', { class: 'escolha', id: 'escolha' }),
@@ -265,6 +268,34 @@ async function abreViagem(id) {
     desenha();
   } }, x.nome)));
   await desenha();
+}
+
+const testeBarato = dizeres => el('p', { class: 'teste' }, el('b', {}, t('Teste barato antes de trocar peça: ')), dizeres);
+
+// Duas viagens lado a lado; a mais antiga é a de antes do conserto.
+async function comparaViagens(uma, outra) {
+  const c = await pega(`/api/comparacao?uma=${uma}&outra=${outra}`);
+  if (escolhida !== uma) return;
+  const aviso = el('span', { class: 'pequeno', role: 'status' });
+  const s = c.suspeito, mudou = sentido => c.mudancas.filter(m => m.sentido === sentido).map(m => m.titulo + '. ' + m.visto);
+  const parte = (titulo, lista) => lista.length ? [el('h3', {}, titulo), itens(lista)] : [];
+  poe($('#detalhe'),
+    el('h2', {}, c.resultado),
+    el('div', { class: 'pequeno' }, t('Antes: {0}', c.antes.inicio) + ' · ' + t('Depois: {0}', c.depois.inicio)),
+    c.depois.simulada ? el('p', { class: 'aviso' }, t('Viagem simulada: os números são inventados.')) : null,
+    el('div', { class: 'acoes' },
+      el('button', { onclick: () => abreViagem(uma) }, t('Voltar à viagem')),
+      el('button', { onclick: async () => { await navigator.clipboard.writeText(c.texto); aviso.textContent = t('Relatório copiado.'); } }, t('Copiar relatório')), aviso),
+    s ? el('div', { class: 'achado ' + s.gravidade }, el('div', { class: 'etiqueta' }, t('Próximo suspeito') + (s.direto ? t(' · medido direto') : t(' · pista'))),
+      el('b', {}, s.titulo), el('p', {}, s.visto), testeBarato(s.teste)) : null,
+    ...parte(t('O que sumiu'), c.sumiu), ...parte(t('Melhorou'), mudou('BETTER')), ...parte(t('Piorou'), mudou('WORSE')),
+    c.faixas.length ? el('h3', {}, t('Com o pé embaixo, por rotação')) : null,
+    c.faixas.length ? el('p', { class: 'pequeno' }, t('Antes → depois. Valor do meio de cada faixa, com o motor quente: {0} s antes, {1} s depois.', c.segundosAntes, c.segundosDepois)) : null,
+    c.faixas.length ? el('div', { class: 'rolagem' }, el('table', {},
+      el('thead', {}, el('tr', {}, ...['RPM', t('Coletor ({0})', U.kpa), t('Sonda (V)'), t('Avanço (°)')].map(x => el('th', {}, x)))),
+      el('tbody', {}, ...c.faixas.map(f => el('tr', {}, ...f.map(x => el('td', {}, x))))))) : null,
+    ...parte(t('O que ainda falta'), c.falta), ...parte(t('Cuidado ao comparar'), c.cuidados), ...parte(t('Sem mudança clara'), mudou('SAME')),
+    el('p', { class: 'pequeno' }, t('São suspeitas para conferir, não um diagnóstico. Pista quer dizer que outras causas dão o mesmo sinal.')));
 }
 
 // Um gráfico por sinal, todos no mesmo tempo: unidades diferentes nunca dividem um eixo.
@@ -330,6 +361,6 @@ async function mostraClaude() {
     c.manual ? el('details', {}, el('summary', {}, t('Se a extensão não instalar')),
       el('p', {}, t('Em Configurações, Desenvolvedor, Editar configuração, junte este trecho ao arquivo e reabra o Claude:')), el('pre', {}, JSON.stringify(JSON.parse(c.manual), null, 2)), copia(JSON.stringify(JSON.parse(c.manual), null, 2), t('Copiar trecho'))) : null,
     el('h3', {}, t('Exemplos do que perguntar')),
-    itens([t('Como a Cherokee foi na última viagem?'), t('A temperatura da água está subindo mais que o normal?'), t('O que quer dizer este código de falha e o que confiro primeiro?'), t('Acabei de ligar o ar-condicionado. Que mensagem da rede do carro mudou?')]),
+    itens([t('Como a Cherokee foi na última viagem?'), t('Troquei o filtro de combustível. Compare a viagem de antes com a de depois: resolveu?'), t('A temperatura da água está subindo mais que o normal?'), t('O que quer dizer este código de falha e o que confiro primeiro?'), t('Acabei de ligar o ar-condicionado. Que mensagem da rede do carro mudou?')]),
     el('p', { class: 'pequeno' }, t('Este programa precisa estar aberto. O que o Claude ler vai para a conversa dele na internet, como qualquer texto que você escreve ali.')));
 }

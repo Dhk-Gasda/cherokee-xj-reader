@@ -46,6 +46,8 @@ import com.example.agenticcar.checkup.CheckupService
 import com.example.agenticcar.checkup.Finding
 import com.example.agenticcar.checkup.RegimeStats
 import com.example.agenticcar.checkup.Severity
+import com.example.agenticcar.checkup.SimpleTest
+import com.example.agenticcar.checkup.TripComparison
 import com.example.agenticcar.data.EngineState
 import com.example.agenticcar.data.db.TelemetryDao
 import com.example.agenticcar.data.db.TripEntity
@@ -70,6 +72,9 @@ data class CheckupUiState(
     /** Trip kept as the car's normal. */
     val normalTripId: Long? = null,
     val normalFailed: Boolean = false,
+    /** Set against the chosen trip; null while the screen shows a single one. */
+    val comparison: TripComparison? = null,
+    val comparisonError: String? = null,
 )
 
 @HiltViewModel
@@ -96,9 +101,23 @@ class CheckupViewModel @Inject constructor(
 
     fun text(trip: TripEntity, report: CheckupReport) = service.text(trip, report)
 
+    fun text(comparison: TripComparison) = service.text(comparison)
+
+    fun compare(trip: TripEntity, other: TripEntity) {
+        viewModelScope.launch {
+            val result = runCatching { service.compare(trip, other) }
+            // Another trip may have been chosen meanwhile.
+            _state.update { if (it.trip?.id != trip.id) it else it.copy(comparison = result.getOrNull(), comparisonError = result.exceptionOrNull()?.message) }
+        }
+    }
+
+    fun closeComparison() = _state.update { it.copy(comparison = null, comparisonError = null) }
+
     private suspend fun check(trip: TripEntity) {
         val result = runCatching { service.check(trip) }
-        _state.update { it.copy(trip = trip, report = result.getOrNull(), error = result.exceptionOrNull()?.message, normalTripId = service.normalTripId(trip), normalFailed = false) }
+        // Coming back to the screen reads the same trip again; what was being compared stays.
+        val same = _state.value.trip?.id == trip.id
+        _state.update { it.copy(comparison = it.comparison?.takeIf { same }, comparisonError = null, trip = trip, report = result.getOrNull(), error = result.exceptionOrNull()?.message, normalTripId = service.normalTripId(trip), normalFailed = false) }
     }
 
     fun markAsNormal(trip: TripEntity) {
@@ -117,7 +136,7 @@ class CheckupViewModel @Inject constructor(
 
 private val dayTime get() = DateTimeFormatter.ofPattern("EEE d MMM, HH:mm", Texts.locale)
 
-private fun TripEntity.title(): String =
+internal fun TripEntity.title(): String =
     Instant.ofEpochMilli(id).atZone(ZoneId.systemDefault()).format(dayTime) +
         (EngineState.decode(engineState).takeIf { it != EngineState() }?.let { ", ${it.setup.label.lowercase()}" } ?: "") + if (simulated) tr(" (simulada)") else ""
 
@@ -151,7 +170,14 @@ fun CheckupRoute(modifier: Modifier = Modifier, viewModel: CheckupViewModel = hi
                 else -> {
                     TripChooser(state.trips, trip, viewModel::select)
                     state.error?.let { Text(tr("Não consegui ler esta viagem: {0}", it), color = MaterialTheme.colorScheme.error) }
-                    if (report != null) {
+                    val comparison = state.comparison
+                    val others = state.trips.filter { it.id != trip.id && it.simulated == trip.simulated }
+                    if (others.isNotEmpty()) CompareChooser(others, state.comparisonError) { viewModel.compare(trip, it) }
+                    if (comparison != null) {
+                        ComparisonView(comparison)
+                        Button(onClick = { shareText(context, viewModel.text(comparison)) }) { Text(tr("Enviar a comparação ao Claude")) }
+                        OutlinedButton(onClick = viewModel::closeComparison) { Text(tr("Voltar ao check-up da viagem")) }
+                    } else if (report != null) {
                         Report(report)
                         Button(onClick = { shareText(context, viewModel.text(trip, report)) }) { Text(tr("Enviar ao Claude")) }
                         if (!trip.simulated) NormalTrip(EngineState.decode(trip.engineState), trip.id == state.normalTripId, state.normalFailed) { viewModel.markAsNormal(trip) }
@@ -199,6 +225,27 @@ private fun TripChooser(trips: List<TripEntity>, selected: TripEntity, onSelect:
             }
         }
     }
+}
+
+/** The trip before the repair, or after it: the older one is taken as the "before". */
+@Composable
+private fun CompareChooser(trips: List<TripEntity>, error: String?, onSelect: (TripEntity) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        OutlinedButton(onClick = { open = true }) { Text(tr("Antes e depois: comparar com…")) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            trips.forEach { trip ->
+                DropdownMenuItem(
+                    text = { Text("${trip.title()} · ${Units.text(trip.distanceKm, "km", 1)}") },
+                    onClick = {
+                        onSelect(trip)
+                        open = false
+                    },
+                )
+            }
+        }
+    }
+    error?.let { Text(tr("Não consegui comparar: {0}", it), color = MaterialTheme.colorScheme.error) }
 }
 
 @Composable
@@ -250,12 +297,14 @@ private fun FindingCard(finding: Finding) {
             Text(finding.evidence, style = MaterialTheme.typography.bodyMedium)
             Text(tr("O que conferir, do mais simples ao mais caro:"), style = MaterialTheme.typography.labelLarge)
             finding.checks.forEachIndexed { i, check -> Text("${i + 1}. $check", style = MaterialTheme.typography.bodyMedium) }
+            Text(tr("Teste barato antes de trocar peça"), style = MaterialTheme.typography.labelLarge)
+            Text(SimpleTest.of(finding), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
 
 @Composable
-private fun ListCard(title: String, lines: List<String>) {
+internal fun ListCard(title: String, lines: List<String>) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)

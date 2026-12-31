@@ -8,7 +8,7 @@ It reads the project board over USB. **It does not work with a common OBD2 adapt
 
 ## Explore without the board
 
-1. Extract all of `instalar/cherokee-xj-windows-0.3.2.zip` into a folder of yours.
+1. Extract all of `instalar/cherokee-xj-windows-0.4.0.zip` into a folder of yours.
 2. Open **Cherokee XJ.exe**. Nothing else needs to be installed.
 3. Windows may show a blue warning, because the program does not have a paid signature. If you downloaded it from the project's official page, click **More info** and then **Run anyway**. If in doubt, do not open it.
 4. Under **More options**, choose **Simulated reader board** and click **Connect to it**.
@@ -17,9 +17,13 @@ The program is in English and Portuguese, in the list at the top of the window. 
 
 To close it completely, use **Close the program**, also under **More options**.
 
+## Compare before and after a repair
+
+Since 0.4.0, open a trip in the **Trips** tab and pick the other one in **Before and after: compare with…**. The older trip counts as the one before. What to record is in [How to test the app](2-how-to-test-the-app.md#did-you-repair-something-compare-before-and-after). It has only been tested with simulated trips.
+
 ## Connect to Claude (optional)
 
-The **Claude** tab shows the steps. You need the Claude app for Windows. In its settings, under extensions, install `claude\cherokee-xj.mcpb` from the program folder. Keep Cherokee XJ open while you ask questions.
+The **Claude** tab shows the steps. You need the Claude app for Windows. In its settings, under extensions, install `claude\cherokee-xj.mcpb` from the program folder. Keep Cherokee XJ open while you ask questions. If you update the program, install the extension again too.
 
 What Claude reads goes into the online conversation, like any text you type there. It can only look things up: it does not clear codes or write anything to the vehicle.
 

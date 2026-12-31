@@ -18,12 +18,14 @@ enum class SimScenario(val address: String, private val text: String) {
     BOARD("SIMULADA:PLACA", "Placa própria simulada"),
     BOARD_OVERHEAT("SIMULADA:PLACA-AQUECE", "Placa própria simulada, esquentando"),
     BOARD_NO_OBD("SIMULADA:PLACA-SO-REDE", "Placa própria simulada, só com a rede do carro"),
+    BOARD_BEFORE("SIMULADA:PLACA-ANTES", "Placa própria simulada, fraca com o pé embaixo"),
+    BOARD_AFTER("SIMULADA:PLACA-DEPOIS", "Placa própria simulada, depois do conserto"),
     ;
 
     val label: String get() = tr(text)
 
     /** Read through our own board instead of an ELM327. */
-    val board: Boolean get() = this == BOARD || this == BOARD_OVERHEAT || this == BOARD_NO_OBD
+    val board: Boolean get() = name.startsWith("BOARD")
 
     companion object {
         fun byAddress(address: String): SimScenario? = entries.firstOrNull { it.address == address }
@@ -47,6 +49,9 @@ class SimulatedCherokeeLink(
     @Volatile private var connectedAt: Long? = null
     private val faulty = scenario == SimScenario.FAULTS
     private val turbo = scenario == SimScenario.TURBO
+    /** Short of fuel under load, as with a clogged filter; [SimScenario.BOARD_AFTER] is the same drive with it replaced. */
+    private val starving = scenario == SimScenario.BOARD_BEFORE
+    private val pulls = starving || scenario == SimScenario.BOARD_AFTER
     private var spaces = true
     private var busReady = false
 
@@ -174,6 +179,12 @@ class SimulatedCherokeeLink(
         }
         val coolant = coolantAt(t)
         val lap = (t - ENGINE_START_S) % LAP_S
+        if (pulls && lap in 30.0..<80.0) return if (lap < 52) {
+            State(1_650 + j(30.0), 60 + 3 * sin(lap / 5), 34 + j(3.0), 21 + j(1.0), volts, coolant)
+        } else {
+            val p = (lap - 52) / 28
+            State(2_000 + 2_200 * p + j(30.0), 60 + 45 * p, 92 + j(2.0), 84.0, volts, coolant)
+        }
         return when {
             lap < 15 -> State((if (faulty) 1_080 else 750) + j(25.0), 0.0, 22 + j(2.0), 12.0, volts, coolant)
             lap < 30 -> {
@@ -184,7 +195,7 @@ class SimulatedCherokeeLink(
             lap < 80 -> State(1_650 + j(30.0), 60 + 3 * sin(lap / 5), 34 + j(3.0), 21 + j(1.0), volts, coolant)
             else -> {
                 val p = (lap - 80) / 10
-                State(1_500 - 700 * p + j(30.0), 60 * (1 - p), 12 + j(2.0), 12.0, volts, coolant)
+                State(1_500 - 700 * p + j(30.0), (if (pulls) 105 else 60) * (1 - p), 12 + j(2.0), 12.0, volts, coolant)
             }
         }
     }
@@ -207,14 +218,15 @@ class SimulatedCherokeeLink(
         if (pid !in SUPPORTED_PIDS) return null
         val running = s.rpm > 0
         val pushing = turbo && s.load > 55
+        val floored = pulls && s.throttle > 60
         return when (pid) {
             0x01 -> listOf(if (faulty) 0x81 else 0x00, 0x07, 0x65, if (faulty) 0x05 else 0x00)
-            0x03 -> listOf(if (pushing) 4 else if (running) 2 else 0, 0)
+            0x03 -> listOf(if (pushing || floored) 4 else if (running) 2 else 0, 0)
             0x04 -> u8(s.load * 255 / 100)
             0x05 -> u8(s.coolant + 40)
             0x06 -> u8(random.nextDouble(-3.0, 3.0) * 1.28 + 128)
             // An air leak matters most at idle, when the engine breathes little.
-            0x07 -> u8((if (faulty) (if (s.speed < 1) 16.0 else 5.0) else 2.0) * 1.28 + 128)
+            0x07 -> u8((if (faulty) (if (s.speed < 1) 16.0 else 5.0) else if (starving && s.speed > 30) 18.0 else 2.0) * 1.28 + 128)
             // The factory sensor stops just above 1 bar, however hard the turbo pushes.
             0x0B -> u8(if (pushing) 103.0 else if (running) (if (faulty && s.speed < 1) 38 else 25) + s.load * 0.75 else 95.0)
             0x0C -> (s.rpm * 4).roundToInt().let { listOf(it shr 8, it and 0xFF) }
@@ -223,7 +235,7 @@ class SimulatedCherokeeLink(
             0x0F -> u8((if (turbo) 55.0 else 35.0) + 40)
             0x11 -> u8(s.throttle * 255 / 100)
             0x13 -> listOf(0x03)
-            0x14 -> u8((if (pushing) 0.86 else if (running) 0.45 + 0.35 * sin(t * 2 * PI * 0.8) else 0.1) / 0.005) + listOf(0xFF)
+            0x14 -> u8((if (floored && starving) 0.12 else if (pushing || floored) 0.86 else if (running) 0.45 + 0.35 * sin(t * 2 * PI * 0.8) else 0.1) / 0.005) + listOf(0xFF)
             0x15 -> u8((if (running) 0.65 else 0.1) / 0.005) + listOf(0xFF)
             0x1C -> listOf(1)
             else -> null

@@ -35,7 +35,7 @@ The table says what the software was made to show. What each Cherokee really del
 
 - **Car:** connects to the adapter, shows the main numbers and sounds temperature and battery alarms.
 - **Dashboard:** gauges for a phone on a mount.
-- **Check-up:** reads the codes, explains what they may mean and says what to check first.
+- **Check-up:** reads the codes, explains what they may mean and says what to check first. Since 1.9.0, it also compares two trips, before and after a repair.
 - **Logbook:** maintenance, refueling, fuel use and cost.
 - **Analysis:** replays a recorded trip, with charts and a map.
 

@@ -126,7 +126,8 @@ class RoboTest {
         fun sinais() = if (r.nextInt(3) == 0) textos.random(r).filter { it > ' ' && it.code < 127 } else List(r.nextInt(1, 12)) { listOf(12, 13, 5, 0x142, 4, 6, 7, 200, 5000).random(r) }.joinToString(",")
 
         fun leitura() {
-            when (r.nextInt(9)) {
+            when (r.nextInt(10)) {
+                8 -> pede("GET", "/api/comparacao?uma=${id()}&outra=${id()}")
                 0, 1, 2 -> pede("GET", "/api/estado")
                 3 -> pede("GET", "/api/viagem?id=${id()}")
                 4 -> pede("GET", "/api/serie?id=${id()}&sinais=${sinais()}")

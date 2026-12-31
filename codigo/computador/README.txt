@@ -1,4 +1,4 @@
-CHEROKEE XJ ON THE COMPUTER, version 0.3.2
+CHEROKEE XJ ON THE COMPUTER, version 0.4.0
 
 Instruções em português: LEIA-ME.txt
 
@@ -32,6 +32,14 @@ USE IT WITH THE CAR
 - When you finish, unplug the cable. While it is connected, the board does not sleep.
 - Closing the window during a trip does not stop the recording: the program goes on until the trip ends. To close it
   for good, use "Close the program", under "More options".
+
+
+COMPARE BEFORE AND AFTER A REPAIR
+
+In the "Trips" tab, open a trip and pick the other one in "Before and after: compare with…". The older one counts as the one before.
+The program compares by band of engine speed, only with the pedal down and the engine warm, and shows what is gone, what changed, the next
+suspect, a cheap test before replacing a part and what is still missing. For this to work, in both trips make three pulls with the pedal to
+the floor, about 10 seconds each, starting from the same speed, somewhere safe and within the speed limit.
 
 
 CONNECT TO CLAUDE

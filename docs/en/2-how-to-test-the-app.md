@@ -16,7 +16,7 @@ The app is in English and Portuguese. It opens in Portuguese on phones set to Po
 
 ## 1. Explore without the vehicle
 
-1. On the phone, open `instalar/cherokee-xj-1.8.2.apk`. Android will ask for permission to install an app from outside the store.
+1. On the phone, open `instalar/cherokee-xj-1.9.0.apk`. Android will ask for permission to install an app from outside the store.
 2. In the **Car** tab, turn on **Test mode**, near the bottom of the screen.
 3. In the adapter list, choose **Simulated Cherokee** and tap **Connect**.
 4. Look through the tabs. The numbers are made up.
@@ -43,6 +43,15 @@ Start the engine in an open area. Do not use another diagnostic tool at the same
 
 **If the app and the dashboard disagree, trust the dashboard.**
 
+### Did you repair something? Compare before and after
+
+Since 1.9.0, the app compares two trips. Record one before the repair and another after it. In the **Check-up** tab, open the newer trip and tap **Before and after: compare with…**. It shows what is gone, what got better or worse, the next suspect, a cheap test before replacing a part and what is still missing.
+
+- **What to record:** in both trips, with the engine warm, make three pulls with the pedal to the floor, about 10 seconds each, starting from the same speed. Do it only somewhere safe, within the speed limit, with no one touching the phone. Skip it if the vehicle is overheating or has any brake, steering or tire problem.
+- **To try it without the vehicle:** with **Test mode** on, record one trip with **Own board, simulated, weak with the pedal down** and another with **Own board, simulated, after the repair**.
+- **What it is worth:** it has only been tested with simulated trips. The result is a clue, not a diagnosis.
+
+<!--CMP-->
 ## 4. Remove the adapter
 
 When you finish, unplug the adapter. The port is always powered, and the adapter can drain the battery of a parked vehicle.

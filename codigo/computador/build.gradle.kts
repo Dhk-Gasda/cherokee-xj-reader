@@ -4,7 +4,7 @@ plugins {
     application
 }
 
-version = "0.3.2"
+version = "0.4.0"
 
 // Quase toda a lógica é a do app Android: os arquivos vêm de lá a cada compilação.
 val codigoDoApp = file("../app/app/src/main/java")
@@ -80,6 +80,7 @@ dependencies {
     implementation("javax.inject:javax.inject:1")
     runtimeOnly("org.slf4j:slf4j-nop:2.0.17")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
 }
 
 application { mainClass = "computador.PrincipalKt" }

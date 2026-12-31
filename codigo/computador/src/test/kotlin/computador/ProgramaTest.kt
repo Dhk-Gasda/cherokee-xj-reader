@@ -30,6 +30,13 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.net.Socket
 import java.util.Locale
+import com.example.agenticcar.service.ObdSession
+import com.example.agenticcar.service.SimulatedCherokeeLink
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.random.Random
 
 /** O programa inteiro, com a placa simulada no lugar da USB. */
 class ProgramaTest {
@@ -123,6 +130,43 @@ class ProgramaTest {
         esperaAte(oque = "registro da rede no disco") { programa.bruto.latest() != null }
         val texto = runBlocking { programa.ferramentas.chama("get_raw_bus", null) }.toString()
         assertTrue(texto.take(400), "8C" in texto && "byte_max" in texto)
+    }
+
+    /** Quinze minutos de carro simulado, gravados como se tivessem acontecido há [dias]. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun viagem(cenario: SimScenario, dias: Int): String {
+        val inicio = System.currentTimeMillis() - dias * 86_400_000L
+        runTest {
+            val carro = SimulatedCherokeeLink(cenario, { currentTime }, Random(1))
+            carro.connect(cenario.address)
+            withTimeoutOrNull(900_000L) { ObdSession(carro, programa.gravador, cenario.label, true, { currentTime }, { inicio + currentTime }).run {} }
+        }
+        programa.gravador.onDisconnected(inicio + 900_000L)
+        esperaAte(oque = "viagem no disco") { runBlocking { programa.dao.recentTrips(9) }.any { it.id >= inicio && it.endedAt != null } }
+        return runBlocking { programa.dao.recentTrips(9) }.first { it.id >= inicio }.id.toString()
+    }
+
+    @Test fun `antes e depois do conserto, na tela e no Claude`() {
+        pede("GET", "/?chave=${pagina.chaveDaTela}")
+        val antes = viagem(SimScenario.BOARD_BEFORE, 3)
+        val depois = viagem(SimScenario.BOARD_AFTER, 1)
+        fun compara(uma: String, outra: String) = pede("GET", "/api/comparacao?uma=$uma&outra=$outra", biscoito)
+        val r = compara(depois, antes)
+        assertEquals(r.corpo, 200, r.codigo)
+        assertEquals("a mais antiga é a de antes", antes, r.json["antes"]!!.jsonObject["id"]!!.jsonPrimitive.content)
+        assertTrue(r.corpo, "Sonda marcando mistura pobre com o pé embaixo" in r.json["sumiu"].toString())
+        assertTrue(r.corpo, r.json["faixas"]!!.jsonArray.size >= 3 && r.json["falta"]!!.jsonArray.isNotEmpty())
+        assertEquals(400, compara(antes, antes).codigo)
+        assertEquals(404, compara(antes, "1").codigo)
+        assertEquals(404, compara("", "").codigo)
+
+        val claude = runBlocking { programa.ferramentas.chama("get_comparison", Json.parseToJsonElement("""{"before_trip_id":$antes,"after_trip_id":$depois}""").jsonObject) }.toString()
+        assertTrue(claude.take(600), "pedal_down_by_rpm" in claude && "next_suspect" in claude)
+
+        assertEquals(200, pede("POST", "/api/idioma", biscoito, "X-XJ: 1", corpo = """{"idioma":"en"}""").codigo)
+        assertEquals(200, pede("POST", "/api/unidades", biscoito, "X-XJ: 1", corpo = """{"unidades":"IMPERIAL"}""").codigo)
+        val ingles = compara(antes, depois).corpo
+        assertEquals(emptyList<String>(), Regex("[^\"]*([à-úÀ-Ú]|°C|km/h|\\d kPa)[^\"]*").findAll(ingles).map { it.value }.toList())
     }
 
     @Test fun `em ingles nao sobra portugues`() {

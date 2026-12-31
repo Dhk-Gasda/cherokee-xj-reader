@@ -1,4 +1,4 @@
-# App notes (version 1.8.2)
+# App notes (version 1.9.0)
 
 Android app for the 1998 Jeep Cherokee XJ 4.0, in `codigo/app`. It is an adapted version of [Agentic Car](https://github.com/Shreyamkmr/AgenticCar), by Shreyam (MIT license).
 
@@ -33,6 +33,7 @@ The app can also read the **project board** (`XJ-Leitor`) over Bluetooth LE. The
 - **Updating the board from the phone, since 1.8.0 (board with firmware 0.1.7):** the app carries the board firmware and sends it over Bluetooth, with the engine off, after a tap on the BOOT button. If the new one does not work, the board goes back to the previous one by itself. It has only run in simulation.
 - **In 1.8.1:** a corrupted reply from the adapter no longer becomes an absurd battery voltage (such as 97 V) or a false overcharging warning in the check-up.
 - **In 1.8.2:** trips, which store the places the vehicle has been, no longer go to Android's cloud backup. Neither does the vehicle network log. The maintenance diary and the settings still go, the diary in a copy of its own. A direct transfer between phones takes everything on Android 9 or newer, if the tool used follows Android's rules; on Android 8, trips are not transferred. The access codes for Claude never leave the phone. The trip spreadsheet no longer has a column of meaningless numbers.
+- **In 1.9.0:** the check-up compares two trips, before and after a repair. It works by bands of 250 rpm, only with the pedal down and the engine warm, because the average of a whole trip hides faults that only appear under load. It shows what is gone, what got better or worse, the next suspect, a cheap test before replacing a part and what is still missing. Claude gets the same comparison (`get_comparison`). Two new simulations, "weak with the pedal down" and "after the repair", show how it looks. The cheap tests are common workshop practice; none has been done on this XJ yet.
 - To see it without the board: in the Car tab, turn on "Test mode" and choose "Simulated reader board".
 
 ## Known limits

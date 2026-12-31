@@ -24,8 +24,8 @@ android {
         // Ktor/Netty rely on java.lang.invoke APIs that need API 26+.
         minSdk = 26
         targetSdk = 37
-        versionCode = 13
-        versionName = "1.8.2"
+        versionCode = 14
+        versionName = "1.9.0"
 
     }
 
